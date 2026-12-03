@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import Account from './components/Account.jsx';
 import Footer from './components/Footer.jsx';
 import { BRAND, PRODUCTS } from './data/products.js';
+import { CLERK_KEY } from './lib/auth.js';
 import { useCart } from './lib/cartStore.js';
 import useRoute from './lib/useRoute.js';
 import Cart from './pages/Cart.jsx';
@@ -20,7 +22,10 @@ export default function App() {
         <div className="container masthead__row">
           <a href="#/">The ten</a>
           <a className="wordmark" href="#/">{BRAND}</a>
-          <a href="#/cart">Cart <span key={count} className="num bump">({count})</span></a>
+          <div className="masthead__end">
+            {CLERK_KEY && <Account />}
+            <a href="#/cart">Cart <span key={count} className="num bump">({count})</span></a>
+          </div>
         </div>
       </header>
       <main id="main" tabIndex={-1}>

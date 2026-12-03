@@ -1,0 +1,28 @@
+// POST creates a Stripe Checkout session; GET ?session_id= says whether it was paid.
+// Prices come from our own product data. The browser only sends slugs, sizes and quantities.
+import { PRODUCTS } from '../src/data/products.js';
+import { clean, unit } from '../src/lib/cart.js';
+
+export const lineItems = (lines) => clean(lines).slice(0, 20).map((l) => ({
+  quantity: l.qty,
+  price_data: { currency: 'usd', unit_amount: unit(l), product_data: { name: `${PRODUCTS.find((p) => p.slug === l.slug).name}, ${l.ml} ml` } },
+}));
+
+export async function checkout({ method, sessionId, lines, userId, origin }, stripe) {
+  if (!userId) return [401, { error: 'Sign in to check out.' }];
+  if (method === 'GET') {
+    const s = await stripe.checkout.sessions.retrieve(sessionId);
+    return [200, { paid: s.client_reference_id === userId && s.payment_status === 'paid' }];
+  }
+  if (method !== 'POST') return [405, { error: 'Method not allowed.' }];
+  const line_items = lineItems(lines);
+  if (!line_items.length) return [400, { error: 'Your cart is empty.' }];
+  const s = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    line_items,
+    client_reference_id: userId,
+    success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#/cart`,
+    cancel_url: `${origin}/#/cart`,
+  });
+  return [200, { url: s.url }];
+}

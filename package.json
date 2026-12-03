@@ -9,8 +9,11 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@clerk/backend": "^3.35.1",
+    "@clerk/react": "^6.20.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",

@@ -15,9 +15,15 @@ src/
   components/  shared UI
   pages/       Home, Product, Cart
   lib/         cart logic, cart store, routing, image URLs
-  data/        products (placeholder brand, names, notes, prices)
+  data/        products (MOCK-UP: real brands, remove before launch)
   styles/      tokens, base, page styles
 tests/
 ```
 
-Not set up: payment and hosting. Stripe will need a server that prices the cart itself.
+## Sign-in and payment
+
+Clerk handles sign-in and sign-up; Stripe Checkout takes payment, in test mode only.
+Copy `.env.example` to `.env`, add your keys, restart `npm run dev`, then pay with card `4242 4242 4242 4242`.
+
+`server/` prices the cart itself and runs inside `vite dev` and `vite preview`.
+Not set up: hosting (a static host will not run `server/`), order records, webhooks, shipping and tax.

@@ -1,18 +1,29 @@
-// PLACEHOLDER brand, names, notes and prices.
-// Prices are in US cents. `extra` is added for the larger size.
+// PRIVATE MOCK-UP ONLY. These are other companies' perfumes, names and trademarks.
+// Remove or clear them before launch. Notes need checking; descriptions are our own.
+// Shop name and prices are placeholders. Prices are in US cents; `extra` is added for the larger size.
 export const BRAND = 'Maison Sample';
 export const SIZES = [{ ml: 50, extra: 0 }, { ml: 100, extra: 4500 }];
 export const money = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-const p = (slug, name, price, line, notes, photo, dim, alt, credit) => ({ slug, name, price, line, notes, photo, dim, alt, credit });
+const p = (slug, name, house, price, line, notes, photo, alt, credit, licence, source) => ({ slug, name, house, price, line, notes, photo, alt, credit, licence, source });
 export const PRODUCTS = [
-  p('dog-rose', 'Dog Rose', 9500, 'Pale petals over a green stem.', ['Green leaf', 'Wild rose', 'Soft musk'], '5/58/Rosa_canina_focus_stacked-20220522-RM-123334.jpg', [5182, 3886], 'A single pale pink dog rose against a dark green ground', 'Ermell'),
-  p('lavender', 'Lavender Field', 8500, 'Dry, blue and herbal.', ['Lavender', 'Sage', 'Hay'], '4/43/Hitchin_lavender_fields.jpg', [3438, 2016], 'Rows of flowering lavender running to the horizon', 'DeFacto'),
-  p('rosemary', 'Rosemary Oil', 8500, 'Sharp herb over warm wood.', ['Rosemary', 'Pine', 'Cedar'], 'b/b8/Rosemary_Oil_in_a_bottle_and_rosemary_herb.jpg', [4000, 2667], 'An amber dropper bottle among rosemary sprigs', 'formulatehealth'),
-  p('clove', 'Clove and Anise', 11000, 'Warm spice for cold evenings.', ['Star anise', 'Clove', 'Cinnamon'], '2/28/Gewuerze_004_2024_08_10.jpg', [4732, 3191], 'Star anise, cinnamon sticks and cloves on white', 'Friedrich Haag'),
-  p('lemon', 'Lemon Water', 8000, 'Bright citrus, cold and clear.', ['Lemon', 'Mint', 'White musk'], '5/5a/Lemon_Series_%283047083562%29.jpg', [2048, 1365], 'Two lemon slices in sparkling water', 'THOR'),
-  p('blood-orange', 'Blood Orange', 9000, 'Bitter peel and red fruit.', ['Blood orange', 'Neroli', 'Amber'], '2/2c/Blood_orange_slice.jpg', [3376, 1760], 'A wedge of blood orange on a pale ground', 'Rhododendrites'),
-  p('shaved-wood', 'Shaved Wood', 12000, 'Fresh curls from a hand plane.', ['Pink pepper', 'Cedar', 'Sandalwood'], '3/35/Japanese_handplane_%28kanna%29_with_wood_shavings.jpg', [2236, 2236], 'A Japanese hand plane among wood shavings', 'Terasaface'),
-  p('salt-shore', 'Salt Shore', 9500, 'Wet sand and mineral air.', ['Sea salt', 'Driftwood', 'Ambergris accord'], 'e/e2/Peterborough_%28AU%29%2C_Port_Campbell_National_Park%2C_Worm_Bay_--_2019_--_0863.jpg', [6718, 4479], 'Waves washing over sand below sandstone rocks', 'Dietmar Rabich'),
-  p('fern-moss', 'Fern and Moss', 10500, 'The forest floor after rain.', ['Fern', 'Oakmoss', 'Vetiver'], '4/4e/Beech_Forest_%28AU%29%2C_Great_Otway_National_Park%2C_Beauchamp_Falls_--_2019_--_1271.jpg', [6508, 4339], 'A waterfall in a fern forest over mossy rocks', 'Dietmar Rabich'),
-  p('heath-honey', 'Heath Honey', 11500, 'Sweet heather and beeswax.', ['Heather', 'Honey', 'Beeswax'], '8/8e/Tongerense_Heide%2C_%28Veluwe%29._30-08-2021._%28actm.%29_21.jpg', [4593, 2584], 'Beehives at the edge of a flowering heath', 'Agnes Monkelbaan'),
+  p("chanel-no-5", "N°5", "Chanel", 13500, "A bright, soapy floral that settles into warm powder. Formal without being heavy.", ["Aldehydes, neroli", "Jasmine, May rose", "Sandalwood, vanilla"],
+    "https://upload.wikimedia.org/wikipedia/commons/8/85/CHANEL_No5_parfum.jpg", "A bottle of Chanel N°5 parfum", "arz", "Public domain", "https://commons.wikimedia.org/wiki/File:CHANEL_No5_parfum.jpg"),
+  p("coco-mademoiselle", "Coco Mademoiselle", "Chanel", 13000, "Sparkling orange up front, then rose over a clean patchouli. Polished and easy to wear.", ["Orange, bergamot", "Rose, jasmine", "Patchouli, vetiver"],
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coco_mademoiselle.jpg/960px-Coco_mademoiselle.jpg", "A bottle of Coco Mademoiselle by Chanel", "Brownchl", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Coco_mademoiselle.jpg"),
+  p("miss-dior-cherie", "Miss Dior Chérie", "Dior", 11500, "Sweet and playful, with fruit and caramel against a soft earthy base.", ["Strawberry, mandarin", "Violet, jasmine", "Patchouli, musk"],
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Miss_Dior_Ch%C3%A9rie_bottle.jpg/960px-Miss_Dior_Ch%C3%A9rie_bottle.jpg", "A bottle of Miss Dior Chérie", "Natasha d.H", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Miss_Dior_Ch%C3%A9rie_bottle.jpg"),
+  p("eau-sauvage", "Eau Sauvage", "Dior", 10500, "A crisp citrus and herb cologne with a dry mossy finish. A long-standing classic.", ["Lemon, basil", "Jasmine, rosemary", "Vetiver, oakmoss"],
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Eau_Sauvage_Christian_Dior.jpg/960px-Eau_Sauvage_Christian_Dior.jpg", "A bottle of Eau Sauvage by Christian Dior", "Olinone", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Eau_Sauvage_Christian_Dior.jpg"),
+  p("shalimar", "Shalimar", "Guerlain", 12500, "Lemony at first, then smoky vanilla and resin. Rich, warm and made for evenings.", ["Bergamot, lemon", "Iris, jasmine", "Vanilla, tonka bean"],
+    "https://upload.wikimedia.org/wikipedia/commons/b/b0/Perfume_Shalimar.jpg", "A flacon of Guerlain Shalimar", "Gonna Fly Now", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Perfume_Shalimar.jpg"),
+  p("black-opium", "Black Opium", "Yves Saint Laurent", 12000, "Roasted coffee and vanilla with a pale floral centre. Sweet, dense and nocturnal.", ["Pink pepper, pear", "Coffee, orange blossom", "Vanilla, patchouli"],
+    "https://upload.wikimedia.org/wikipedia/commons/e/e8/Black_opium.jpg", "A bottle of Black Opium", "Dsuarez04", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Black_opium.jpg"),
+  p("acqua-di-gio", "Acqua di Giò", "Giorgio Armani", 9500, "Salt air and citrus over pale woods. Light, fresh and suited to warm days.", ["Bergamot, lime", "Marine notes, rosemary", "Cedar, musk"],
+    "https://upload.wikimedia.org/wikipedia/commons/5/54/Acqua_di_Gio.jpg", "A bottle of Acqua di Giò", "Gonna Fly Now", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Acqua_di_Gio.jpg"),
+  p("light-blue", "Light Blue", "Dolce & Gabbana", 9000, "Lemon and green apple with a clean woody base. Summery and simple.", ["Sicilian lemon, apple", "Bamboo, white rose", "Cedar, amber"],
+    "https://upload.wikimedia.org/wikipedia/commons/d/d9/Light_blue.jpg", "The Light Blue perfume packaging and bottle", "Bruce The Deus", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Light_blue.jpg"),
+  p("one-million", "1 Million", "Rabanne", 10000, "Spiced leather and amber behind a minty citrus opening. Loud and confident.", ["Grapefruit, mint", "Cinnamon, rose", "Leather, amber"],
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/2023_Woda_toaletowa_Paco_Rabanne_1_Million.jpg/960px-2023_Woda_toaletowa_Paco_Rabanne_1_Million.jpg", "A bottle of Rabanne 1 Million eau de toilette", "Jacek Halicki", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:2023_Woda_toaletowa_Paco_Rabanne_1_Million.jpg"),
+  p("ck-one", "CK One", "Calvin Klein", 7000, "Green tea and citrus, made to be shared. Clean, quiet and everyday.", ["Lemon, pineapple", "Green tea, violet", "Musk, cedar"],
+    "https://upload.wikimedia.org/wikipedia/commons/3/31/CK_One.jpg", "A bottle of CK One", "Gonna Fly Now", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:CK_One.jpg"),
 ];

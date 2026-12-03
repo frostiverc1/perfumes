@@ -25,12 +25,12 @@ export default function Home() {
         <Air scent={PRODUCTS[0].slug} paused={paused} />
         <div className="container hero__grid">
           <div className="rise">
-            <h1>Ten scents to wear</h1>
-            <p className="lead">Each one starts from a single raw material.</p>
+            <h1>Ten famous scents</h1>
+            <p className="lead">Well-known fragrances, side by side.</p>
             <button type="button" className="btn btn--solid" onClick={() => document.getElementById('ten').scrollIntoView({ behavior: 'smooth' })}>Shop the ten</button>
           </div>
           <div className="hero__bottles">
-            {[1, 0, 5].map((n, i) => <a key={n} href={`#/${PRODUCTS[n].slug}`} className={`hero__bottle hero__bottle--${i}`}><Photo p={PRODUCTS[n]} sizes="(min-width: 60rem) 20vw, 40vw" eager /></a>)}
+            {[6, 0, 5].map((n, i) => <a key={n} href={`#/${PRODUCTS[n].slug}`} className={`hero__bottle hero__bottle--${i}`}><Photo p={PRODUCTS[n]} sizes="(min-width: 60rem) 20vw, 40vw" eager /></a>)}
           </div>
         </div>
         <button type="button" className="link hero__pause" onClick={() => setPaused(!paused)}>{paused ? 'Play motion' : 'Pause motion'}</button>
@@ -49,6 +49,7 @@ export default function Home() {
             <div className="container">
               <div className="chapter__text">
                 <h2>{q.name}</h2>
+                <p className="house">by {q.house}</p>
                 <p className="lead">{q.line}</p>
                 <p className="chapter__notes">{q.notes.join(', ')}</p>
                 <p className="price">From {money(q.price)}</p>

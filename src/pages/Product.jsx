@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Air from '../components/Air.jsx';
 import Care from '../components/Care.jsx';
+import NoteTimeline from '../components/NoteTimeline.jsx';
 import List from '../components/List.jsx';
 import Photo from '../components/Photo.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -19,6 +20,7 @@ export default function Product({ p }) {
           <div className="stage"><div className="glow" /><Photo p={p} eager /></div>
           <div className="rise">
             <h1>{p.name}</h1>
+            <p className="house">by {p.house}</p>
             <p className="lead">{p.line}</p>
             <form onSubmit={(e) => { e.preventDefault(); add(p.slug, ml, 1); setAdded(true); }}>
               <fieldset className="seg">
@@ -37,12 +39,10 @@ export default function Product({ p }) {
         </div>
       </section>
       <section className="section">
-        <Reveal className="container split">
-          <h2>What is in it</h2>
-            <dl className="ruled">
-              {['Top', 'Heart', 'Base'].map((t, n) => <div key={t}><dt>{t}</dt><dd>{p.notes[n]}</dd></div>)}
-            </dl>
-        </Reveal>
+        <div className="container" style={{ '--scent': `var(--scent-${p.slug})` }}>
+          <h2>How it unfolds</h2>
+          <NoteTimeline p={p} />
+        </div>
       </section>
       <Care />
       <section className="section">

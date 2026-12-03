@@ -13,7 +13,8 @@ h3 { font-weight: var(--serif-small); color: var(--color-ink); }
 .masthead { border-bottom: var(--rule-hair) solid var(--color-rule); }
 .masthead__row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 72px; gap: var(--space-md); font-size: var(--text-sm); }
 .masthead__row a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
-.masthead__row > a:last-child { justify-self: end; }
+.masthead__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-md); white-space: nowrap; }
+.masthead__end button { min-height: 44px; }
 .wordmark { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); color: var(--color-ink); text-decoration: none; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
@@ -155,3 +156,24 @@ dd { margin: 0; }
   .hero__pause { display: none; }
 }
 .chapter .lead { margin-block: var(--space-lg) var(--space-md); }
+
+/* product shots: show the whole bottle on a pale ground */
+[data-slot] { background: var(--color-ink); }
+[data-slot] > img { object-fit: contain; filter: none; }
+.print > img { animation: none; }
+.house { margin-top: var(--space-sm); font-size: var(--text-lg); color: var(--color-muted); }
+.chapter h2, .offer--product h1 { font-size: clamp(2.25rem, 4.4vw, 4.5rem); }
+
+/* note timeline */
+.timeline { margin: var(--space-2xl) 0 0; padding: 0; list-style: none; }
+.timeline li { border-top: var(--rule-hair) solid var(--color-rule); }
+.timeline li:first-child { border-top-color: var(--scent); }
+.timeline__row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding-block: var(--space-xl); }
+.timeline h3 { margin-bottom: var(--space-xs); }
+.timeline dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-lg); margin: 0; }
+.timeline dt { padding-left: var(--space-sm); border-left: var(--space-2xs) solid var(--scent); font-size: var(--text-title); }
+.timeline dd { margin-top: var(--space-xs); }
+@media (max-width: 60rem) { .timeline__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
+
+/* Our h1 width limit pushes Clerk titles off centre. */
+.cl-modalContent h1 { max-width: none; }

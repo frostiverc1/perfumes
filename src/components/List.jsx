@@ -9,7 +9,7 @@ export default function List({ items, detail }) {
           <a href={`#/${p.slug}`}>{p.name}</a>
           <span className="muted">{detail(p)}</span>
           <span className="num">From {money(p.price)}</span>
-          <img className="peek" src={url(p, 960)} alt="" loading="lazy" />
+          <img className="peek" src={url(p)} alt="" loading="lazy" />
         </li>
       ))}
     </ul>

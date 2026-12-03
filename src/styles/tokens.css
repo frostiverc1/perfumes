@@ -24,15 +24,15 @@
 
 /* one colour per scent */
 :root {
-  --scent-dog-rose: oklch(70% 0.1 10);
-  --scent-lavender: oklch(64% 0.11 295);
-  --scent-rosemary: oklch(66% 0.09 150);
-  --scent-clove: oklch(60% 0.11 45);
-  --scent-lemon: oklch(86% 0.13 98);
-  --scent-blood-orange: oklch(63% 0.17 35);
-  --scent-shaved-wood: oklch(72% 0.08 70);
-  --scent-salt-shore: oklch(72% 0.08 220);
-  --scent-fern-moss: oklch(58% 0.09 135);
-  --scent-heath-honey: oklch(76% 0.13 75);
+  --scent-chanel-no-5: oklch(80% 0.1 85);
+  --scent-coco-mademoiselle: oklch(72% 0.09 30);
+  --scent-miss-dior-cherie: oklch(72% 0.13 0);
+  --scent-eau-sauvage: oklch(74% 0.1 120);
+  --scent-shalimar: oklch(68% 0.11 60);
+  --scent-black-opium: oklch(64% 0.15 345);
+  --scent-acqua-di-gio: oklch(72% 0.08 220);
+  --scent-light-blue: oklch(70% 0.1 245);
+  --scent-one-million: oklch(78% 0.13 80);
+  --scent-ck-one: oklch(75% 0.07 160);
 }
 :root { --masthead: 73px; }

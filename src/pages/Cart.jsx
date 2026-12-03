@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import Checkout from '../components/Checkout.jsx';
 import { PRODUCTS, money } from '../data/products.js';
+import { CLERK_KEY } from '../lib/auth.js';
 import { unit, total } from '../lib/cart.js';
 import { add, useCart } from '../lib/cartStore.js';
 
 export default function Cart() {
   const lines = useCart();
-  const [note, setNote] = useState('');
   return (
     <section className="offer">
       <div className="container narrow">
@@ -31,12 +31,10 @@ export default function Cart() {
               })}
             </ul>
             <p className="total">Subtotal <span className="num">{money(total(lines))}</span></p>
-            <p className="muted">Shipping and tax are added at checkout.</p>
-            {/* Payment is not connected: a server must create the Stripe Checkout session and price the cart itself. */}
-            <button className="btn btn--solid" type="button" onClick={() => setNote('Payment is not connected yet, so nothing was charged.')}>Check out</button>
-            <p className="status" aria-live="polite">{note}</p>
+            <p className="muted">Test payments only. Shipping and tax are not included yet.</p>
           </>
         )}
+        {CLERK_KEY ? <Checkout lines={lines} /> : lines.length > 0 && <p className="status">Checkout is off until the keys are added to .env.</p>}
       </div>
     </section>
   );
