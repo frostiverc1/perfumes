@@ -3,10 +3,7 @@ import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { LINES, PRODUCTS } from '../data/products.js';
 import { heroProductImage } from '../lib/heroImages.js';
-import { HERO_LAYOUT_LG } from '../data/heroLayout.js';
 import { heroLayoutCssVars } from '../lib/heroLayoutStore.js';
-
-const HERO_SLOT_ROT_DELTA = HERO_LAYOUT_LG.main.rotate - HERO_LAYOUT_LG.alt.rotate;
 
 const FEATURES = [
   ['✿', 'Long Lasting', 'All-day freshness'],
@@ -83,36 +80,10 @@ function heroSideProduct(index) {
   return HERO_SLIDES[(index + 1) % HERO_SLIDES.length];
 }
 
-function slotFlightDelta(fromLayer, toLayer) {
-  const a = fromLayer.getBoundingClientRect();
-  const b = toLayer.getBoundingClientRect();
-  const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-  const dy = b.top + b.height / 2 - (a.top + a.height / 2);
-  const local = screenDeltaToRotatedLocal(dx, dy, HERO_LAYOUT_LG.alt.rotate);
-  return {
-    dx: local.x,
-    dy: local.y,
-    scale: b.width / Math.max(a.width, 1),
-  };
-}
-
-/** GSAP x/y on a child follow the parent slot's rotation — convert screen delta to local. */
-function screenDeltaToRotatedLocal(dx, dy, degrees) {
-  const rad = (degrees * Math.PI) / 180;
-  const cos = Math.cos(rad);
-  const sin = Math.sin(rad);
-  return {
-    x: dx * cos + dy * sin,
-    y: -dx * sin + dy * cos,
-  };
-}
-
-const CAROUSEL_EASE = 'power3.inOut';
-const CAROUSEL_MS = 1.15;
-/** Start headline exit this many seconds before the product handoff. */
-const COPY_EXIT_LEAD = 0.44;
-const COPY_REVEAL_DURATION = 0.82;
-const SIDE_CAN_IN = 0.72;
+const GENTLE_EASE = 'sine.inOut';
+const PRODUCT_FADE_OUT = 0.58;
+const PRODUCT_FADE_IN = 0.95;
+const COPY_REVEAL_DURATION = 0.95;
 
 export default function HeroSabaudia() {
   const [i, setI] = useState(0);
@@ -154,14 +125,14 @@ export default function HeroSabaudia() {
       return;
     }
     gsap.killTweensOf(lines);
-    gsap.set(lines, { yPercent: 112, opacity: 0 });
+    gsap.set(lines, { yPercent: 18, opacity: 0 });
     gsap.to(lines, {
       yPercent: 0,
       opacity: 1,
       duration: COPY_REVEAL_DURATION,
-      stagger: 0.1,
+      stagger: 0.09,
       delay,
-      ease: 'power3.out',
+      ease: 'sine.out',
       clearProps: 'transform,opacity',
       onComplete,
     });
@@ -174,36 +145,36 @@ export default function HeroSabaudia() {
     timeline.to(
       lines,
       {
-        yPercent: -24,
+        yPercent: -8,
         opacity: 0,
-        duration: 0.3,
-        stagger: 0.04,
-        ease: 'power2.in',
+        duration: 0.48,
+        stagger: 0.05,
+        ease: GENTLE_EASE,
       },
       at,
     );
     timeline.to(
       secondary,
-      { opacity: 0, duration: 0.12, ease: 'power1.in' },
-      at + 0.14,
+      { opacity: 0, duration: 0.42, ease: GENTLE_EASE },
+      at + 0.06,
     );
   }, [boldLineTargets, secondaryTextTargets]);
 
   const commitSlideIndex = useCallback((nextI, onSwapped) => {
     const lines = boldLineTargets();
     const secondary = secondaryTextTargets();
-    gsap.set(lines, { yPercent: -24, opacity: 0 });
+    gsap.set(lines, { yPercent: -8, opacity: 0 });
     gsap.set(secondary, { opacity: 0 });
     flushSync(() => setI(nextI));
     onSwapped?.();
     requestAnimationFrame(() => {
-      revealBoldHeadlines({ delay: 0 });
+      revealBoldHeadlines({ delay: 0.02 });
       gsap.to(secondary, {
         opacity: 1,
-        duration: 0.5,
+        duration: 0.65,
         stagger: 0.05,
-        delay: 0.06,
-        ease: 'power2.out',
+        delay: 0.1,
+        ease: 'sine.out',
       });
     });
   }, [boldLineTargets, secondaryTextTargets, revealBoldHeadlines]);
@@ -225,7 +196,7 @@ export default function HeroSabaudia() {
     if (altSpray) gsap.set(altSpray, { opacity: 1, clearProps: 'transform' });
   }, [boldLineTargets, secondaryTextTargets]);
 
-  const playCarousel = useCallback((dir, nextI) => {
+  const playCarousel = useCallback((_dir, nextI) => {
     const mainLayer = mainLayerRef.current;
     const altLayer = altLayerRef.current;
     const mainSpray = mainSprayRef.current;
@@ -237,145 +208,51 @@ export default function HeroSabaudia() {
 
     const lines = boldLineTargets();
     const secondary = secondaryTextTargets();
-    const motion = [mainSpray, altSpray, mainLayer, altLayer, ...lines, ...secondary];
+    const sprays = [mainSpray, altSpray];
+    const motion = [...sprays, mainLayer, altLayer, ...lines, ...secondary];
     gsap.killTweensOf(motion);
     animatingRef.current = true;
     skipImageRevealRef.current = true;
 
-    const desktop = window.matchMedia('(min-width: 64rem)').matches;
-    if (!desktop) {
-      const mobileTl = gsap.timeline({ onComplete: finishAnim });
-      mobileTl.to([mainSpray, altSpray], { opacity: 0, y: -8, duration: 0.32, ease: 'power2.in' }, 0);
-      exitSlideCopy(0.08, mobileTl);
-      mobileTl.add(() => commitSlideIndex(nextI, () => {}), 0.38);
-      mobileTl.fromTo(
-        [mainSpray, altSpray],
-        { opacity: 0, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.52,
-          ease: 'power2.out',
-          clearProps: 'transform',
-        },
-        0.4,
-      );
-      return;
-    }
-
-    gsap.set([mainSpray, altSpray], {
+    gsap.set(sprays, {
       x: 0,
       y: 0,
       scale: 1,
       rotation: 0,
-      opacity: 1,
       transformOrigin: '50% 50%',
-      force3D: true,
     });
     gsap.set([mainLayer, altLayer], { opacity: 1, clearProps: 'zIndex' });
 
-    const { dx, dy, scale } = slotFlightDelta(altLayer, mainLayer);
-
-    const handoffAt = CAROUSEL_MS;
-
-    const slideInSide = (fromX) => {
-      gsap.set(altLayer, { opacity: 1 });
-      gsap.set(altSpray, { x: fromX, y: 0, scale: 1, rotation: 0, opacity: 0 });
-      gsap.to(altSpray, {
-        x: 0,
-        scale: 1,
-        rotation: 0,
-        opacity: 1,
-        duration: SIDE_CAN_IN,
-        ease: 'power3.out',
-        onComplete: () => {
-          gsap.set(altSpray, { clearProps: 'transform' });
-          finishAnim();
-        },
-      });
-    };
-
-    const resetAltSlotBeforeSwap = () => {
-      gsap.killTweensOf([altSpray, altLayer]);
-      gsap.set(altSpray, {
-        opacity: 0,
-        x: 0,
-        y: 0,
-        scale: 1,
-        rotation: 0,
-        clearProps: 'transform',
-      });
-      gsap.set(altLayer, { opacity: 0, clearProps: 'zIndex' });
-    };
-
-    const productHandoffForward = () => {
-      gsap.set(mainSpray, {
-        x: 0,
-        y: 0,
-        scale: 1,
-        rotation: 0,
-        opacity: 1,
-        clearProps: 'transform',
-      });
-      gsap.set(mainLayer, { opacity: 1, clearProps: 'zIndex' });
-      gsap.set(altLayer, { opacity: 1 });
-      slideInSide(72);
-    };
-
-    if (dir > 0) {
-      gsap.set(altLayer, { zIndex: 8 });
-      const tl = gsap.timeline({ defaults: { ease: CAROUSEL_EASE, force3D: true } });
-      tl.to(
-        mainSpray,
-        { x: -84, duration: CAROUSEL_MS * 0.72, ease: CAROUSEL_EASE },
-        0,
-      );
-      tl.to(mainLayer, { opacity: 0, duration: 0.45, ease: 'power1.out' }, 0.22);
-      tl.to(
-        altSpray,
+    const revealProducts = () => {
+      gsap.fromTo(
+        sprays,
+        { opacity: 0, scale: 0.98 },
         {
-          x: dx,
-          y: dy,
-          scale,
-          rotation: HERO_SLOT_ROT_DELTA,
-          duration: CAROUSEL_MS,
-          ease: CAROUSEL_EASE,
-        },
-        0.02,
-      );
-      exitSlideCopy(handoffAt - COPY_EXIT_LEAD, tl);
-      tl.add(() => {
-        resetAltSlotBeforeSwap();
-        commitSlideIndex(nextI, productHandoffForward);
-      }, handoffAt);
-      return;
-    }
-
-    const prevHandoffAt = CAROUSEL_MS * 0.85;
-    const tl = gsap.timeline({ defaults: { force3D: true } });
-    exitSlideCopy(0.06, tl);
-    tl.to(mainSpray, { x: 84, duration: CAROUSEL_MS * 0.72, ease: CAROUSEL_EASE }, 0);
-    tl.to(mainLayer, { opacity: 0, duration: 0.45, ease: 'power1.out' }, 0.2);
-    tl.to(altSpray, { opacity: 0, duration: 0.4, ease: 'power1.out' }, 0);
-    tl.add(() => {
-      gsap.set(mainLayer, { opacity: 0 });
-      commitSlideIndex(nextI, () => {
-        gsap.set(altSpray, { opacity: 0, x: 72, y: 0, scale: 1, rotation: 0, clearProps: 'filter' });
-        gsap.set(mainLayer, { opacity: 0 });
-        gsap.set(mainSpray, { x: -96, y: 0, scale: 1, rotation: 0, opacity: 0, clearProps: 'filter' });
-        gsap.to(mainSpray, {
-          x: 0,
           opacity: 1,
-          duration: CAROUSEL_MS * 0.82,
-          ease: CAROUSEL_EASE,
-          onComplete: () => {
-            gsap.set(mainSpray, { clearProps: 'transform' });
-            gsap.set(mainLayer, { opacity: 1 });
-            slideInSide(72);
-          },
-        });
-      });
-    }, prevHandoffAt);
+          scale: 1,
+          duration: PRODUCT_FADE_IN,
+          stagger: 0.08,
+          ease: 'sine.out',
+          clearProps: 'transform',
+          onComplete: finishAnim,
+        },
+      );
+    };
+
+    const swapAt = PRODUCT_FADE_OUT * 0.92;
+    const tl = gsap.timeline();
+    tl.to(sprays, {
+      opacity: 0,
+      scale: 0.97,
+      duration: PRODUCT_FADE_OUT,
+      stagger: 0.04,
+      ease: GENTLE_EASE,
+    }, 0);
+    exitSlideCopy(0.05, tl);
+    tl.add(() => {
+      gsap.set(sprays, { clearProps: 'transform' });
+      commitSlideIndex(nextI, revealProducts);
+    }, swapAt);
   }, [
     finishAnim,
     boldLineTargets,
@@ -404,7 +281,7 @@ export default function HeroSabaudia() {
     const secondary = secondaryTextTargets();
     const isFirst = !readyRef.current;
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const tl = gsap.timeline({ defaults: { ease: 'sine.out' } });
 
     const mainSpray = mainSprayRef.current;
     const altSpray = altSprayRef.current;
@@ -412,31 +289,31 @@ export default function HeroSabaudia() {
     if (isFirst && mainSpray && altSpray) {
       tl.fromTo(
         [mainSpray, altSpray],
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power2.out', clearProps: 'transform' },
+        { opacity: 0, scale: 0.98 },
+        { opacity: 1, scale: 1, duration: 0.95, stagger: 0.1, ease: 'sine.out', clearProps: 'transform' },
         0,
       );
       if (lines.length) {
         tl.fromTo(
           lines,
-          { yPercent: 115, opacity: 0 },
+          { yPercent: 18, opacity: 0 },
           {
             yPercent: 0,
             opacity: 1,
-            duration: 0.95,
-            stagger: 0.12,
-            ease: 'power3.out',
+            duration: COPY_REVEAL_DURATION,
+            stagger: 0.09,
+            ease: 'sine.out',
             clearProps: 'transform,opacity',
           },
-          0.1,
+          0.12,
         );
       }
       if (secondary.length) {
         tl.fromTo(
           secondary,
           { opacity: 0 },
-          { opacity: 1, duration: 0.65, stagger: 0.06, ease: 'power2.out' },
-          0.22,
+          { opacity: 1, duration: 0.75, stagger: 0.06, ease: 'sine.out' },
+          0.28,
         );
       }
     }
