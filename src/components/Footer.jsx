@@ -1,17 +1,12 @@
-import { BRAND, PRODUCTS } from '../data/products.js';
-import { isLocal } from '../lib/images.js';
+import { BRAND } from '../data/products.js';
 
 export default function Footer() {
-  const borrowed = PRODUCTS.filter((q) => !isLocal(q));
   return (
-    <footer className="colophon">
+    <footer className="footer">
       <div className="container">
-        <p className="wordmark">{BRAND}</p>
-        <p>Private design mock-up. Perfume names and brands belong to their owners, who are not connected with this site.</p>
-        <details className="credits">
-          <summary>Photo credits</summary>
-          <p>Wikimedia Commons, resized for display: {borrowed.map((q, n) => <span key={q.slug}>{n > 0 && ', '}<a href={q.source}>{q.name} by {q.credit} ({q.licence})</a></span>)}.</p>
-        </details>
+        <p className="footer__mark">Notre Secret New York</p>
+        <p>Design preview</p>
+        <p>© {new Date().getFullYear()} {BRAND}</p>
       </div>
     </footer>
   );

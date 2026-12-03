@@ -1,4 +1,5 @@
-Put product photos here, named after the slug in `src/data/products.js`
-(for example `ck-one.jpg`). A matching file replaces the mock-up photo and its credit.
+`amber`, `black` and `gold` are placeholder bottle photos sent for colour reference.
+Confirm you may use them before launch.
 
-The current names and photos are a private mock-up. Remove or clear them before launch.
+To give a product its own photo, add a file named after its slug in
+`src/data/products.js` (for example `mouthwash.jpg`).

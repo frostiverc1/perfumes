@@ -8,7 +8,7 @@ let cart = [];
 const load = () => { try { cart = clean(JSON.parse(localStorage.getItem(KEY))); } catch { /* keep memory */ } };
 const emit = () => subs.forEach((f) => f());
 const save = (next) => { cart = next; try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { /* private window */ } emit(); };
-export const add = (slug, ml, by) => save(change(cart, slug, ml, by));
+export const add = (slug, by) => save(change(cart, slug, by));
 export const clear = () => save([]);
 load();
 window.addEventListener('storage', () => { load(); emit(); });

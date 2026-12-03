@@ -10,10 +10,10 @@ const stripe = { checkout: { sessions: {
 test('server checks the user and prices the cart itself', async () => {
   let sent;
   const spy = { checkout: { sessions: { create: async (o) => { sent = o; return { url: 'u' }; } } } };
-  const lines = [{ slug: 'ck-one', ml: 100, qty: 99, price: 1 }, { slug: 'nope', ml: 50, qty: 1 }];
+  const lines = [{ slug: 'mouthwash', qty: 99, price: 1 }, { slug: 'nope', qty: 1 }];
   assert.equal((await checkout({ method: 'POST', lines }, spy))[0], 401);
   assert.deepEqual(await checkout({ method: 'POST', lines, userId: 'me', origin: 'o' }, spy), [200, { url: 'u' }]);
-  assert.deepEqual(sent.line_items.map((l) => [l.quantity, l.price_data.unit_amount]), [[10, 11500]]);
+  assert.deepEqual(sent.line_items.map((l) => [l.quantity, l.price_data.unit_amount]), [[10, 1500]]);
   assert.equal((await checkout({ method: 'POST', lines: [], userId: 'me' }, stripe))[0], 400);
 });
 

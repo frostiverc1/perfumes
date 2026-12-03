@@ -1,6 +1,6 @@
-# perfumes
+# Notre Secret New York
 
-React store front end: home, ten perfume pages and a cart (USD).
+React store front end: home, shop by line, ten product pages, bag and story (USD).
 
 ```bash
 npm install
@@ -15,7 +15,7 @@ src/
   components/  shared UI
   pages/       Home, Product, Cart
   lib/         cart logic, cart store, routing, image URLs
-  data/        products (MOCK-UP: real brands, remove before launch)
+  data/        products (prices are samples)
   styles/      tokens, base, page styles
 tests/
 ```

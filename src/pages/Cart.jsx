@@ -3,35 +3,38 @@ import { PRODUCTS, money } from '../data/products.js';
 import { CLERK_KEY } from '../lib/auth.js';
 import { unit, total } from '../lib/cart.js';
 import { add, useCart } from '../lib/cartStore.js';
+import { url } from '../lib/images.js';
 
 export default function Cart() {
   const lines = useCart();
   return (
-    <section className="offer">
+    <section className="section">
       <div className="container narrow">
-        <h1>Your cart</h1>
-        {lines.length === 0 ? <p className="lead">Your cart is empty. <a href="#/">See the ten scents</a></p> : (
+        <h1 className="title">Your bag</h1>
+        {lines.length === 0 ? <p>Your bag is empty. <a href="#/shop">Continue shopping</a></p> : (
           <>
-            <ul className="ruled cart">
+            <ul className="bag">
               {lines.map((l) => {
                 const p = PRODUCTS.find((x) => x.slug === l.slug);
-                const label = `${p.name}, ${l.ml} ml`;
                 return (
-                  <li key={l.slug + l.ml} className="rise">
-                    <a href={`#/${l.slug}`}>{label}</a>
+                  <li key={l.slug}>
+                    <img src={url(p)} alt="" />
+                    <div>
+                      <a href={`#/${p.slug}`}>{p.name}</a>
+                      <button type="button" className="link" aria-label={`Remove ${p.name}`} onClick={() => add(p.slug, -l.qty)}>Remove</button>
+                    </div>
                     <span className="qty">
-                      <button type="button" aria-label={`One fewer ${label}`} onClick={() => add(l.slug, l.ml, -1)}>&minus;</button>
+                      <button type="button" aria-label={`One fewer ${p.name}`} onClick={() => add(p.slug, -1)}>&minus;</button>
                       <span className="num">{l.qty}</span>
-                      <button type="button" aria-label={`One more ${label}`} disabled={l.qty >= 10} onClick={() => add(l.slug, l.ml, 1)}>+</button>
+                      <button type="button" aria-label={`One more ${p.name}`} disabled={l.qty >= 10} onClick={() => add(p.slug, 1)}>+</button>
                     </span>
                     <span className="num">{money(unit(l) * l.qty)}</span>
-                    <button type="button" className="link" aria-label={`Remove ${label}`} onClick={() => add(l.slug, l.ml, -l.qty)}>Remove</button>
                   </li>
                 );
               })}
             </ul>
             <p className="total">Subtotal <span className="num">{money(total(lines))}</span></p>
-            <p className="muted">Test payments only. Shipping and tax are not included yet.</p>
+            <p className="muted">Secure checkout by Stripe, in test mode. Shipping and tax are not included yet.</p>
           </>
         )}
         {CLERK_KEY ? <Checkout lines={lines} /> : lines.length > 0 && <p className="status">Checkout is off until the keys are added to .env.</p>}

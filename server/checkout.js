@@ -1,11 +1,11 @@
 // POST creates a Stripe Checkout session; GET ?session_id= says whether it was paid.
-// Prices come from our own product data. The browser only sends slugs, sizes and quantities.
+// Prices come from our own product data. The browser only sends slugs and quantities.
 import { PRODUCTS } from '../src/data/products.js';
 import { clean, unit } from '../src/lib/cart.js';
 
 export const lineItems = (lines) => clean(lines).slice(0, 20).map((l) => ({
   quantity: l.qty,
-  price_data: { currency: 'usd', unit_amount: unit(l), product_data: { name: `${PRODUCTS.find((p) => p.slug === l.slug).name}, ${l.ml} ml` } },
+  price_data: { currency: 'usd', unit_amount: unit(l), product_data: { name: `${PRODUCTS.find((p) => p.slug === l.slug).name}` } },
 }));
 
 export async function checkout({ method, sessionId, lines, userId, origin }, stripe) {

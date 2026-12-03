@@ -1,55 +1,38 @@
 import { useState } from 'react';
-import Air from '../components/Air.jsx';
-import Care from '../components/Care.jsx';
-import NoteTimeline from '../components/NoteTimeline.jsx';
-import List from '../components/List.jsx';
-import Photo from '../components/Photo.jsx';
-import Reveal from '../components/Reveal.jsx';
-import { PRODUCTS, SIZES, money } from '../data/products.js';
+import Cards, { label } from '../components/Cards.jsx';
+import { PRODUCTS, money } from '../data/products.js';
 import { add } from '../lib/cartStore.js';
+import { url } from '../lib/images.js';
 
 export default function Product({ p }) {
-  const [ml, setMl] = useState(SIZES[0].ml);
-  const [added, setAdded] = useState(false);
-  const i = PRODUCTS.indexOf(p);
+  const [qty, setQty] = useState(1);
+  const [note, setNote] = useState('');
+  const others = PRODUCTS.filter((q) => q !== p).sort((a, b) => (b.line === p.line) - (a.line === p.line)).slice(0, 3);
   return (
     <>
-      <section className="offer offer--product" style={{ '--scent': `var(--scent-${p.slug})` }}>
-        <Air scent={p.slug} />
-        <div className="container split">
-          <div className="stage"><div className="glow" /><Photo p={p} eager /></div>
-          <div className="rise">
-            <h1>{p.name}</h1>
-            <p className="house">by {p.house}</p>
-            <p className="lead">{p.line}</p>
-            <form onSubmit={(e) => { e.preventDefault(); add(p.slug, ml, 1); setAdded(true); }}>
-              <fieldset className="seg">
-                <legend>Size</legend>
-                {SIZES.map((s) => (
-                  <span key={s.ml}>
-                    <input type="radio" name="size" id={`s${s.ml}`} checked={ml === s.ml} onChange={() => setMl(s.ml)} />
-                    <label htmlFor={`s${s.ml}`}>{s.ml} ml, {money(p.price + s.extra)}</label>
-                  </span>
-                ))}
-              </fieldset>
-              <button className="btn btn--solid" type="submit">Add to cart</button>
-              <p className="status" aria-live="polite">{added && <span className="rise">Added. <a href="#/cart">View cart</a></span>}</p>
-            </form>
+      <section className="container product">
+        <div className="tile"><img src={url(p)} alt={p.name} fetchPriority="high" /></div>
+        <div>
+          <h1>{p.name}</h1>
+          <p className="meta">{label(p)}</p>
+          <p className="price num">{money(p.price)}</p>
+          <p className="muted">[Product description to come from Notre Secret]</p>
+          <div className="buy">
+            <span className="qty">
+              <button type="button" aria-label="One fewer" disabled={qty <= 1} onClick={() => setQty(qty - 1)}>&minus;</button>
+              <span className="num">{qty}</span>
+              <button type="button" aria-label="One more" disabled={qty >= 10} onClick={() => setQty(qty + 1)}>+</button>
+            </span>
+            <button type="button" className="btn btn--solid" onClick={() => { add(p.slug, qty); setNote('Added to your bag.'); }}>Add to bag</button>
           </div>
+          <p className="status" aria-live="polite">{note}</p>
         </div>
       </section>
       <section className="section">
-        <div className="container" style={{ '--scent': `var(--scent-${p.slug})` }}>
-          <h2>How it unfolds</h2>
-          <NoteTimeline p={p} />
+        <div className="container">
+          <h2 className="title">You may also like</h2>
+          <Cards items={others} />
         </div>
-      </section>
-      <Care />
-      <section className="section">
-        <Reveal className="container">
-          <h2>Try another</h2>
-          <List items={[1, 2, 3].map((n) => PRODUCTS[(i + n) % PRODUCTS.length])} detail={(q) => q.line} />
-        </Reveal>
       </section>
     </>
   );
