@@ -11,7 +11,7 @@ import Home from './pages/Home.jsx';
 import Product from './pages/Product.jsx';
 import Story from './pages/Story.jsx';
 
-const NAV = [['', 'Home'], ['shop', 'Shop'], ...LINES.map((l) => [l.slug, l.name]), ['story', 'Our Story']];
+const NAV = [['', 'Home'], ['shop', 'Shop'], ['story', 'Our Story']];
 
 export default function App() {
   const route = useRoute();
@@ -34,11 +34,11 @@ export default function App() {
         <div className="container masthead__row">
           <a className="wordmark" href="#/" aria-label={BRAND}>Notre Secret<small>New York</small></a>
           <nav className="menu" aria-label="Main">
-            {NAV.map(([to, text]) => <a key={to} href={`#/${to}`} aria-current={route === to ? 'page' : undefined}>{text}</a>)}
+            {NAV.map(([to, text]) => <a key={to} href={`#/${to}`} aria-current={route === to ? 'page' : to === 'shop' && line ? 'true' : undefined}>{text}</a>)}
           </nav>
           <div className="masthead__end">
             {CLERK_KEY && <Account />}
-            <a className="bag-link" href="#/cart">Bag <span className="num">({count})</span></a>
+            <a className="bag-link" href="#/cart">Bag <span key={count} className="num">({count})</span></a>
           </div>
         </div>
       </header>

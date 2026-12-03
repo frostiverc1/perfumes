@@ -20,7 +20,7 @@ export default function Home() {
           <p>Natural Mineral Deodorant, Underarm Shampoo and Body Deodorant Fragrance: three steps to fresh, clean skin.</p>
           <p className="hero__actions">
             <a className="btn btn--light" href="#/sabaudia">Shop the Sabaudia line</a>
-            <a href="#/story">Our story</a>
+            <a className="tap" href="#/story">Our Story</a>
           </p>
         </div>
       </section>
@@ -36,7 +36,7 @@ export default function Home() {
         ))}
       </ul>
       <Collection heading="h2" />
-      <section className="section ritual">
+      <section className="section ritual home-ritual">
         <div className="container">
           <h2 className="title">The Sabaudia ritual.</h2>
           <ol>{RITUAL.map(([step, text]) => <li key={step}><h3>{step}</h3><p>{text}</p></li>)}</ol>

@@ -66,13 +66,6 @@
 .qty .num { min-width: 2ch; text-align: center; }
 .qty button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .card__foot .qty { justify-content: space-between; }
-@media (prefers-reduced-motion: no-preference) {
-  .card__foot.is-live > * { animation: pop-in 200ms ease-out; }
-  .card__foot.is-live > .num { animation: none; }
-  .card__foot.is-live .qty .num { animation: rise-in 200ms ease-out; }
-}
-@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 .status { margin-top: var(--space-sm); min-height: 1.6em; }
 
 .bag { border-top: 1px solid var(--color-ink); margin-bottom: var(--space-lg); }
@@ -129,3 +122,61 @@ html { scrollbar-color: var(--color-muted) var(--color-paper); }
 .bag li > div { display: flex; flex-direction: column; align-items: flex-start; }
 /* The stacked phone header is too tall to pin. */
 @media (max-width: 40rem) { .masthead { position: static; } }
+
+/* Polish: depth, hover and motion. Content is fully visible without any of it. */
+.masthead { background: color-mix(in oklch, var(--color-paper) 85%, transparent); backdrop-filter: blur(12px); }
+.menu a { border-bottom: 0; background: linear-gradient(currentColor, currentColor) center bottom / 0% 1px no-repeat; }
+.menu a:hover, .menu a[aria-current] { background-size: 100% 1px; }
+.filters a:hover:not([aria-current]), .bag-link:hover { background: var(--color-ink); color: var(--color-accent-ink); }
+.lines a:hover { box-shadow: var(--shadow-lift); }
+.card .tile { overflow: hidden; }
+.hero__art img:nth-child(2) { translate: 0 calc(-1 * var(--space-md)); }
+.hero__text { background: linear-gradient(150deg, var(--color-ink-soft), var(--color-ink) 70%); }
+.hero__text a:not(.btn) { text-underline-offset: 0.4em; }
+.lines h2 { padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+.footer__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xl); }
+.footer__nav { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 var(--space-lg); }
+.footer__nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.footer__nav a:hover { text-decoration: underline; }
+.footer :focus-visible, .hero__text :focus-visible { outline-color: var(--color-accent-ink); }
+
+
+.story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-2xl); }
+.story__text > * + * { margin-top: var(--space-md); }
+.story__end { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); text-align: center; }
+.story__end + * { margin-top: 0; }
+@media (max-width: 60rem) { .story { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
+
+/* Motion only where it explains something: what changed, what order, what can be opened. */
+.tap { display: inline-flex; align-items: center; min-height: 44px; }
+.undo:not(:empty) { margin-bottom: var(--space-md); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .filters a, .bag-link, .qty button { transition: background-color 0.2s, color 0.2s, transform 0.15s; }
+  .menu a { transition: background-size 0.25s ease-out; }
+  .lines a { transition: transform 0.25s ease-out, box-shadow 0.25s ease-out; }
+  .lines a:hover { transform: translateY(-4px); }
+  .card .tile img { transition: transform 0.4s ease-out; }
+  .card > a:hover .tile img { transform: scale(1.05); }
+  /* Add turns into the counter; the number moves up for more and down for fewer. */
+  .card__foot.is-live > :is(.btn, .qty) { animation: pop-in 200ms ease-out; }
+  .card__foot[data-dir="up"] .qty .num { animation: rise-in 200ms ease-out; }
+  .card__foot[data-dir="down"] .qty .num { animation: fall-in 200ms ease-out; }
+  .bag-link .num { display: inline-block; animation: bump 0.35s ease-out; }
+  .bag li.is-back { animation: lift-in 0.4s ease-out; }
+  .total .num { animation: rise-in 0.25s ease-out; }
+  /* The ritual rules draw one after another to show the order of the steps. */
+  @supports (animation-timeline: view()) {
+    .home-ritual li { position: relative; }
+    .home-ritual li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: var(--color-ink); transform-origin: left; animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .home-ritual li:nth-child(2)::before { animation-range: cover 10% cover 35%; }
+    .home-ritual li:nth-child(3)::before { animation-range: cover 20% cover 45%; }
+  }
+}
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fall-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes lift-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes bump { 50% { transform: scale(1.35); } }
+@keyframes draw { from { transform: scaleX(0); } }
+
+.filtering .card { view-transition-name: var(--vt); }

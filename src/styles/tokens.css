@@ -5,6 +5,7 @@
   --container: 1280px; --gutter: 48px;
   --color-paper: oklch(95% 0.003 265); --color-paper-2: oklch(100% 0 0);
   --color-ink: oklch(23% 0.006 270); --color-muted: oklch(48% 0.008 270); --color-rule: oklch(86% 0.005 270);
+  --color-ink-soft: oklch(34% 0.012 270); --shadow-lift: 0 16px 32px oklch(23% 0.006 270 / 0.1);
   --color-accent: var(--color-ink); --color-accent-ink: oklch(100% 0 0); --color-focus: oklch(52% 0.18 262);
   --font-display: "Bodoni Moda", Didot, serif; --font-body: "Inter", system-ui, sans-serif;
 }

@@ -8,6 +8,13 @@ export const label = (p) => {
   return line.name === line.area ? line.name : `${line.name}, ${line.area.toLowerCase()}`;
 };
 
+// Names the clicked photo so it grows into the product page's photo.
+const grow = (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  document.querySelectorAll('img').forEach((img) => { img.style.viewTransitionName = ''; });
+  e.currentTarget.querySelector('img').style.viewTransitionName = 'bottle';
+};
+
 export default function Cards({ items, eager = false }) {
   const [note, setNote] = useState('');
   const cart = useCart();
@@ -17,6 +24,7 @@ export default function Cards({ items, eager = false }) {
     const next = Math.max(0, Math.min(count(p) + by, 10));
     if (next === count(p)) return;
     foot.classList.add('is-live'); // animate only after a click, not on page load
+    foot.dataset.dir = by > 0 ? 'up' : 'down';
     add(p.slug, by);
     // Add and the counter replace each other, so keep keyboard focus in the card.
     if (!next || !count(p)) requestAnimationFrame(() => foot.querySelector('button:last-of-type')?.focus());
@@ -26,8 +34,8 @@ export default function Cards({ items, eager = false }) {
     <>
       <ul className={`cards${items.length % 2 ? ' cards--odd' : ''}`} style={{ '--cols': items.length === 10 ? 5 : Math.min(items.length, 4) }}>
         {items.map((p, i) => (
-          <li key={p.slug} className="card">
-            <a href={`#/${p.slug}`}>
+          <li key={p.slug} className="card" style={{ '--vt': `card-${p.slug}` }}>
+            <a href={`#/${p.slug}`} onClick={grow}>
               <span className="tile"><img src={url(p)} alt="" loading={eager && i < 5 ? 'eager' : 'lazy'} fetchPriority={eager && i === 0 ? 'high' : 'auto'} /></span>
               <h3>{p.name}</h3>
               <span className="meta">{label(p)}</span>
