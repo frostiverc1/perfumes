@@ -1,11 +1,13 @@
-/* Notre Secret: light grey paper, white cards, near-black ink. */
+/* Notre Secret: white ground, near-black ink. */
 :root {
   color-scheme: light;
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
   --container: 1280px; --gutter: 48px;
-  --color-paper: oklch(95% 0.003 265); --color-paper-2: oklch(100% 0 0);
-  --color-ink: oklch(23% 0.006 270); --color-muted: oklch(48% 0.008 270); --color-rule: oklch(86% 0.005 270);
+  --color-paper: #ffffff; --color-paper-2: #ffffff;
+  --color-ink: #0a0a0a; --color-muted: #5c5c5c; --color-rule: #e3e3e3;
+  --color-tan: #ebebeb;
   --color-accent: var(--color-ink); --color-accent-ink: oklch(100% 0 0); --color-focus: oklch(52% 0.18 262);
   --font-display: "Bodoni Moda", Didot, serif; --font-body: "Inter", system-ui, sans-serif;
+  --font-condensed: "Bebas Neue", "Arial Narrow", sans-serif; --font-script: "Great Vibes", "Bodoni Moda", cursive;
 }
 @media (max-width: 60rem) { :root { --gutter: 20px; } }

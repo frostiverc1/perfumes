@@ -1,5 +1,5 @@
+import HeroSabaudia from '../components/HeroSabaudia.jsx';
 import { LINES, PRODUCTS } from '../data/products.js';
-import { url } from '../lib/images.js';
 import Collection from './Collection.jsx';
 
 const RITUAL = [
@@ -11,19 +11,7 @@ const RITUAL = [
 export default function Home() {
   return (
     <>
-      <section className="container hero">
-        <div className="hero__art">
-          {PRODUCTS.slice(0, 3).map((p) => <img key={p.slug} src={url(p)} alt={p.name} />)}
-        </div>
-        <div className="hero__text">
-          <h1>Clarity,<br />crystallised.</h1>
-          <p>Natural Mineral Deodorant, Underarm Shampoo and Body Deodorant Fragrance: three steps to fresh, clean skin.</p>
-          <p className="hero__actions">
-            <a className="btn btn--light" href="#/sabaudia">Shop the Sabaudia line</a>
-            <a href="#/story">Our story</a>
-          </p>
-        </div>
-      </section>
+      <HeroSabaudia />
       <ul className="container lines">
         {LINES.map((l) => (
           <li key={l.slug}>
