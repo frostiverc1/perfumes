@@ -28,6 +28,14 @@ export function layoutToCssVars(layout) {
     '--hero-arrow-next-y': `${layout.arrowNext.y}%`,
     '--hero-dots-x': `${layout.dots.x}%`,
     '--hero-dots-y': `${layout.dots.y}%`,
+    ...(layout.companion
+      ? {
+          '--hero-companion-x': `${layout.companion.x}%`,
+          '--hero-companion-y': `${layout.companion.y}%`,
+          '--hero-companion-w': `${layout.companion.w}rem`,
+          '--hero-companion-rotate': `${layout.companion.rotate}deg`,
+        }
+      : {}),
   };
 }
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Account from './components/Account.jsx';
+import UiIcon from './components/UiIcon.jsx';
 import Footer from './components/Footer.jsx';
 import { BRAND, LINES, PRODUCTS } from './data/products.js';
 import { CLERK_KEY } from './lib/auth.js';
@@ -72,10 +73,16 @@ export default function App() {
                 <span className="wordmark__rule wordmark__rule--bottom" aria-hidden="true" />
               </a>
               <div className="masthead__end masthead__end--sabaudia">
-                <button type="button" className="icon-btn icon-btn--round" aria-label="Search" onClick={() => { location.hash = '#/shop'; }}>⌕</button>
-                {CLERK_KEY ? <Account /> : <button type="button" className="icon-btn icon-btn--round icon-btn--user" aria-label="Account" />}
+                <button type="button" className="icon-btn icon-btn--round" aria-label="Search" onClick={() => { location.hash = '#/shop'; }}>
+                  <UiIcon name="search" />
+                </button>
+                {CLERK_KEY ? <Account /> : (
+                  <button type="button" className="icon-btn icon-btn--round" aria-label="Account">
+                    <UiIcon name="user" />
+                  </button>
+                )}
                 <a className="icon-btn icon-btn--round bag-badge" href="#/cart" aria-label={`Bag, ${count} items`}>
-                  ◫
+                  <UiIcon name="bag" />
                   {count > 0 && <span className="bag-badge__count num">{count}</span>}
                 </a>
                 <a className="btn btn--pill btn--compact" href="#/sabaudia-fragrance">Buy Now</a>

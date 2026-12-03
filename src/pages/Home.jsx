@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <>
       <HeroSabaudia />
-      <ul className="container lines">
+      <ul className="container lines" id="reviews">
         {LINES.map((l) => (
           <li key={l.slug}>
             <a href={`#/${l.slug}`}>

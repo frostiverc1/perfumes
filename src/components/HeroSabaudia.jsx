@@ -1,17 +1,10 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { LINES, PRODUCTS } from '../data/products.js';
 import { heroProductImage } from '../lib/heroImages.js';
-import { heroLayoutCssVars } from '../lib/heroLayoutStore.js';
-
-const FEATURES = [
-  ['✿', 'Long Lasting', 'All-day freshness'],
-  ['▤', 'Premium Blend', 'Curated ingredients'],
-  ['◌', 'Skin Friendly', 'Gentle on skin'],
-  ['◇', 'Modern Luxury', 'A signature touch'],
-];
-
+import { heroLayoutForProduct } from '../data/heroLayout.js';
+import { layoutToCssVars } from '../lib/heroLayoutStore.js';
 const HERO_SLIDE_ORDER = [
   'sabaudia-fragrance',
   'sabaudia-deodorant',
@@ -35,7 +28,7 @@ const HERO_SLIDE_COPY = {
     kicker: 'Transform your bathroom with Clarté Bathroom Spray—crisp, refined air that lingers with quiet luxury.',
     headline1: 'Clarté',
     headline2: 'Bathroom Spray',
-    script: 'Live the Clarity',
+    script: 'Live the Elegance',
     ariaLabel: 'Clarté bathroom spray',
   },
 };
@@ -84,6 +77,9 @@ const GENTLE_EASE = 'sine.inOut';
 const PRODUCT_FADE_OUT = 0.58;
 const PRODUCT_FADE_IN = 0.95;
 const COPY_REVEAL_DURATION = 0.95;
+const HERO_AUTO_ADVANCE_MS = 5500;
+const HERO_TILT_MAX_Y = 16;
+const HERO_TILT_MAX_X = 11;
 
 export default function HeroSabaudia() {
   const [i, setI] = useState(0);
@@ -93,25 +89,31 @@ export default function HeroSabaudia() {
   const companionProduct = heroCompanionProduct();
   const copy = resolveHeroCopy(featured);
   const lineLabel = LINES.find((l) => l.slug === featured?.line)?.name ?? 'Sabaudia';
-  const headlineLong = copy.headline2.length > 11;
+  const isClarteSlide = featured?.slug === 'clarte-bathroom-spray';
+  const heroLayout = heroLayoutForProduct(featured);
+  const floatingCompanion = Boolean(heroLayout.companion);
   const boldTone = HERO_BOLD_TONE[featured?.slug] ?? 'var(--color-ink)';
+  const heroLayoutCssVars = layoutToCssVars(heroLayout);
 
   const sectionRef = useRef(null);
   const mainLayerRef = useRef(null);
   const altLayerRef = useRef(null);
+  const canvasRef = useRef(null);
   const mainSprayRef = useRef(null);
   const altSprayRef = useRef(null);
+  const mainTiltRef = useRef(null);
+  const altTiltRef = useRef(null);
+  const companionTiltRef = useRef(null);
+  const idleTiltRef = useRef([]);
   const headline1Ref = useRef(null);
-  const headline2Ref = useRef(null);
   const copyLeadRef = useRef(null);
   const scriptInnerRef = useRef(null);
-  const featuresRef = useRef(null);
   const readyRef = useRef(false);
   const animatingRef = useRef(false);
   const skipImageRevealRef = useRef(false);
 
   const boldLineTargets = useCallback(() => (
-    [headline1Ref.current, headline2Ref.current].filter(Boolean)
+    [headline1Ref.current].filter(Boolean)
   ), []);
 
   const secondaryTextTargets = useCallback(() => (
@@ -269,8 +271,123 @@ export default function HeroSabaudia() {
     else setI(next);
   }, [i, n, playCarousel]);
 
-  const goNext = () => go((i + 1) % n);
-  const goPrev = () => go((i - 1 + n) % n);
+  const slideRef = useRef(i);
+  slideRef.current = i;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (n <= 1) return undefined;
+
+    let paused = false;
+    const root = sectionRef.current;
+
+    const pause = () => { paused = true; };
+    const resume = () => { paused = false; };
+    root?.addEventListener('pointerenter', pause);
+    root?.addEventListener('pointerleave', resume);
+    root?.addEventListener('focusin', pause);
+    root?.addEventListener('focusout', resume);
+
+    const id = window.setInterval(() => {
+      if (paused || animatingRef.current || document.hidden) return;
+      go((slideRef.current + 1) % n);
+    }, HERO_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearInterval(id);
+      root?.removeEventListener('pointerenter', pause);
+      root?.removeEventListener('pointerleave', resume);
+      root?.removeEventListener('focusin', pause);
+      root?.removeEventListener('focusout', resume);
+    };
+  }, [n, go]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktop = window.matchMedia('(min-width: 64rem)').matches;
+    if (reduce) return undefined;
+
+    const tiltEls = [mainTiltRef.current, altTiltRef.current, companionTiltRef.current].filter(Boolean);
+    idleTiltRef.current.forEach((t) => t.kill());
+    idleTiltRef.current = tiltEls.map((el, idx) => gsap.to(el, {
+      rotateY: idx === 0 ? 5 : 3,
+      rotateX: idx === 0 ? 3 : 2,
+      duration: 2.6 + idx * 0.35,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+    }));
+
+    if (!desktop) return () => { idleTiltRef.current.forEach((t) => t.kill()); };
+
+    const canvas = canvasRef.current;
+    if (!canvas) return () => { idleTiltRef.current.forEach((t) => t.kill()); };
+
+    const resetIdle = () => {
+      idleTiltRef.current.forEach((t) => t.play());
+    };
+
+    const pauseIdle = () => {
+      idleTiltRef.current.forEach((t) => t.pause());
+    };
+
+    const onMove = (event) => {
+      if (animatingRef.current) return;
+      pauseIdle();
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (mainTiltRef.current) {
+        gsap.to(mainTiltRef.current, {
+          rotateY: nx * -HERO_TILT_MAX_Y,
+          rotateX: ny * HERO_TILT_MAX_X,
+          duration: 0.55,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
+      if (altTiltRef.current) {
+        gsap.to(altTiltRef.current, {
+          rotateY: nx * -(HERO_TILT_MAX_Y * 0.55),
+          rotateX: ny * (HERO_TILT_MAX_X * 0.55),
+          duration: 0.65,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
+      if (companionTiltRef.current) {
+        gsap.to(companionTiltRef.current, {
+          rotateY: nx * -(HERO_TILT_MAX_Y * 0.4),
+          rotateX: ny * (HERO_TILT_MAX_X * 0.4),
+          duration: 0.7,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
+    };
+
+    const onLeave = () => {
+      tiltEls.forEach((el) => gsap.to(el, {
+        rotateX: 0,
+        rotateY: 0,
+        duration: 0.85,
+        ease: 'sine.out',
+        onComplete: resetIdle,
+      }));
+    };
+
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      idleTiltRef.current.forEach((t) => t.kill());
+      idleTiltRef.current = [];
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
+    };
+  }, [i, floatingCompanion]);
 
   useLayoutEffect(() => {
     if (skipImageRevealRef.current) return undefined;
@@ -318,10 +435,6 @@ export default function HeroSabaudia() {
       }
     }
 
-    if (featuresRef.current) {
-      tl.fromTo(featuresRef.current, { opacity: isFirst ? 0.85 : 0.7 }, { opacity: 1, duration: 0.5 }, isFirst ? 0.15 : 0.08);
-    }
-
     readyRef.current = true;
     return () => { tl.kill(); };
   }, [i, boldLineTargets, secondaryTextTargets]);
@@ -329,27 +442,29 @@ export default function HeroSabaudia() {
   return (
     <section
       ref={sectionRef}
-      className="hero-sabaudia"
+      className={`hero-sabaudia hero-sabaudia--single-headline${isClarteSlide ? ' hero-sabaudia--clarte' : ''}`}
       style={{ ...heroLayoutCssVars, '--hero-bold-color': boldTone }}
       aria-label={copy.ariaLabel}
     >
       <div className="hero-sabaudia__silk hero-sabaudia__silk--tl" aria-hidden="true" />
       <div className="hero-sabaudia__silk hero-sabaudia__silk--br" aria-hidden="true" />
 
-      <div className="container hero-sabaudia__canvas">
+      <div ref={canvasRef} className="container hero-sabaudia__canvas">
         <div className="hero-sabaudia__layer hero-sabaudia__layer--copy">
           <div className="hero-sabaudia__copy">
             <div ref={copyLeadRef} className="hero-sabaudia__copy-lead">
               <span className="hero-sabaudia__rule-v" aria-hidden="true" />
               <div className="hero-sabaudia__copy-main">
                 <p className="hero-sabaudia__kicker">{copy.kicker}</p>
-                <div className="hero-sabaudia__companion">
-                  <img
-                    src={heroProductImage(companionProduct)}
-                    alt={companionProduct?.name ?? ''}
-                    draggable={false}
-                  />
-                </div>
+                {!floatingCompanion ? (
+                  <div className="hero-sabaudia__companion">
+                    <img
+                      src={heroProductImage(companionProduct)}
+                      alt={companionProduct?.name ?? ''}
+                      draggable={false}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className="hero-sabaudia__actions">
@@ -362,48 +477,59 @@ export default function HeroSabaudia() {
         </div>
 
         <div className="hero-sabaudia__layer hero-sabaudia__layer--display">
-          <div className="hero-sabaudia__display" aria-hidden="true">
-            <span ref={headline1Ref} className="hero-sabaudia__line">{copy.headline1}</span>
-            <span
-              ref={headline2Ref}
-              className={`hero-sabaudia__line hero-sabaudia__line--fragrance${headlineLong ? ' hero-sabaudia__line--compact' : ''}`}
-            >
-              {copy.headline2}
+          <div
+            className="hero-sabaudia__display hero-sabaudia__display--single"
+            aria-hidden="true"
+          >
+            <span ref={headline1Ref} className="hero-sabaudia__line hero-sabaudia__line--single">
+              <span className="hero-sabaudia__line-part">{copy.headline1}</span>
+              {' '}
+              <span className="hero-sabaudia__line-part">{copy.headline2}</span>
             </span>
           </div>
         </div>
 
         <div className="hero-sabaudia__layer hero-sabaudia__layer--script">
-          <p ref={scriptInnerRef} className="hero-sabaudia__script" aria-hidden="true">{copy.script}</p>
+          <p ref={scriptInnerRef} className="hero-sabaudia__script">{copy.script}</p>
         </div>
 
         <div ref={mainLayerRef} className="hero-sabaudia__layer hero-sabaudia__layer--main">
           <div ref={mainSprayRef} className="hero-sabaudia__spray">
-            <img
-              src={heroProductImage(featured)}
-              alt={featured?.name ?? 'Sabaudia product'}
-              draggable={false}
-            />
+            <div ref={mainTiltRef} className="hero-sabaudia__spray-tilt">
+              <img
+                src={heroProductImage(featured)}
+                alt={featured?.name ?? 'Sabaudia product'}
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
         <div ref={altLayerRef} className="hero-sabaudia__layer hero-sabaudia__layer--alt">
           <div ref={altSprayRef} className="hero-sabaudia__spray">
-            <img
-              src={heroProductImage(sideProduct)}
-              alt={sideProduct?.name ?? 'Companion product'}
-              draggable={false}
-            />
+            <div ref={altTiltRef} className="hero-sabaudia__spray-tilt hero-sabaudia__spray-tilt--alt">
+              <img
+                src={heroProductImage(sideProduct)}
+                alt={sideProduct?.name ?? 'Companion product'}
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="hero-sabaudia__layer hero-sabaudia__layer--arrow-prev">
-          <button type="button" className="hero-sabaudia__arrow" aria-label="Previous product" onClick={goPrev}>‹</button>
-        </div>
-
-        <div className="hero-sabaudia__layer hero-sabaudia__layer--arrow-next">
-          <button type="button" className="hero-sabaudia__arrow" aria-label="Next product" onClick={goNext}>›</button>
-        </div>
+        {floatingCompanion ? (
+          <div className="hero-sabaudia__layer hero-sabaudia__layer--companion" aria-hidden="true">
+            <div className="hero-sabaudia__companion-float">
+              <div ref={companionTiltRef} className="hero-sabaudia__spray-tilt hero-sabaudia__spray-tilt--companion">
+                <img
+                  src={heroProductImage(companionProduct)}
+                  alt=""
+                  draggable={false}
+                />
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div className="hero-sabaudia__layer hero-sabaudia__layer--dots">
           <div className="hero-sabaudia__dots" role="tablist" aria-label="Products">
@@ -421,18 +547,6 @@ export default function HeroSabaudia() {
           </div>
         </div>
       </div>
-
-      <ul ref={featuresRef} className="container hero-sabaudia__features" id="reviews">
-        {FEATURES.map(([icon, title, line]) => (
-          <li key={title}>
-            <span className="hero-sabaudia__feat-icon" aria-hidden="true">{icon}</span>
-            <span>
-              <strong>{title}</strong>
-              <small>{line}</small>
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
