@@ -1,0 +1,9 @@
+.spinner { display: inline-block; vertical-align: middle; width: 1em; height: 1em; margin-right: var(--space-xs); border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+.tick { width: 1.5rem; height: 1.5rem; margin-right: var(--space-xs); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 0.7s linear infinite; }
+  .tick path { animation: tick 0.5s ease-out 0.15s backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .spinner { display: none; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes tick { from { stroke-dashoffset: 1; } }

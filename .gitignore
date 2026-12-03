@@ -14,3 +14,7 @@ dist/
 .claude/
 .hallmark/
 .DS_Store
+
+# Cloudflare local files
+.wrangler/
+.dev.vars*

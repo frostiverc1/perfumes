@@ -25,5 +25,9 @@ tests/
 Clerk handles sign-in and sign-up; Stripe Checkout takes payment, in test mode only.
 Copy `.env.example` to `.env`, add your keys, restart `npm run dev`, then pay with card `4242 4242 4242 4242`.
 
-`server/` prices the cart itself and runs inside `vite dev` and `vite preview`.
-Not set up: hosting (a static host will not run `server/`), order records, webhooks, shipping and tax.
+`server/` prices the cart itself. It runs inside `vite dev` and `vite preview`, and on Cloudflare Pages through `functions/api/checkout.js`.
+Not set up: order records, webhooks, shipping and tax.
+
+### Cloudflare Pages
+Build command `npm run build`, output `dist` (see `wrangler.toml`). In the project's variables and secrets set `VITE_CLERK_PUBLISHABLE_KEY` (used at build time), `CLERK_SECRET_KEY` and `STRIPE_SECRET_KEY` (test key).
+Local check: `npm run build`, then `npx wrangler pages dev`.

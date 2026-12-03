@@ -8,8 +8,11 @@ import './styles/base.css';
 import './styles/styles.css';
 
 const appearance = { variables: { colorPrimary: 'var(--color-accent)', colorPrimaryForeground: 'var(--color-accent-ink)', colorBackground: 'var(--color-paper-2)', colorForeground: 'var(--color-ink)', colorMutedForeground: 'var(--color-muted)', colorInput: 'var(--color-paper)', colorInputForeground: 'var(--color-ink)', colorNeutral: 'var(--color-ink)' } };
+// Let Clerk move around without a page load, so it can finish signing in on our hash routes.
+const go = (method) => (to) => { history[method](null, '', to); window.dispatchEvent(new HashChangeEvent('hashchange')); };
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {CLERK_KEY ? <ClerkProvider publishableKey={CLERK_KEY} appearance={appearance} afterSignOutUrl="./"><App /></ClerkProvider> : <App />}
+    {CLERK_KEY ? <ClerkProvider publishableKey={CLERK_KEY} appearance={appearance} afterSignOutUrl="./" routerPush={go('pushState')} routerReplace={go('replaceState')}><App /></ClerkProvider> : <App />}
   </StrictMode>,
 );
