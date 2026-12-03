@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# secrets (Stripe keys will live here)
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+
+# local tool and OS files
+.claude/
+.hallmark/
+.DS_Store
