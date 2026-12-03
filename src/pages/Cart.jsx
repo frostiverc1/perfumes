@@ -34,7 +34,7 @@ export default function Cart() {
               })}
             </ul>
             <p className="total">Subtotal <span className="num">{money(total(lines))}</span></p>
-            <p className="muted">Secure checkout by Stripe, in test mode. Shipping and tax are not included yet.</p>
+            <p className="muted">Secure checkout by Stripe</p>
           </>
         )}
         {CLERK_KEY ? <Checkout lines={lines} /> : lines.length > 0 && <p className="status">Checkout is off until the keys are added to .env.</p>}
