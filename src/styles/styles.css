@@ -64,6 +64,15 @@
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--color-ink); }
 .qty button { width: 44px; height: 46px; border: 0; background: none; }
 .qty .num { min-width: 2ch; text-align: center; }
+.qty button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.card__foot .qty { justify-content: space-between; }
+@media (prefers-reduced-motion: no-preference) {
+  .card__foot.is-live > * { animation: pop-in 200ms ease-out; }
+  .card__foot.is-live > .num { animation: none; }
+  .card__foot.is-live .qty .num { animation: rise-in 200ms ease-out; }
+}
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 .status { margin-top: var(--space-sm); min-height: 1.6em; }
 
 .bag { border-top: 1px solid var(--color-ink); margin-bottom: var(--space-lg); }

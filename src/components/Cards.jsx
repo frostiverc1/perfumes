@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LINES, PRODUCTS, money } from '../data/products.js';
-import { add } from '../lib/cartStore.js';
+import { add, useCart } from '../lib/cartStore.js';
 import { url } from '../lib/images.js';
 
 export const label = (p) => {
@@ -9,11 +9,18 @@ export const label = (p) => {
 };
 
 export default function Cards({ items, eager = false }) {
-  const [added, setAdded] = useState('');
-  const put = (p) => {
-    add(p.slug, 1);
-    setAdded(p.slug);
-    setTimeout(() => setAdded((slug) => (slug === p.slug ? '' : slug)), 2000);
+  const [note, setNote] = useState('');
+  const cart = useCart();
+  const count = (p) => cart.find((l) => l.slug === p.slug)?.qty ?? 0;
+  const change = (p, by, e) => {
+    const foot = e.currentTarget.closest('.card__foot');
+    const next = Math.max(0, Math.min(count(p) + by, 10));
+    if (next === count(p)) return;
+    foot.classList.add('is-live'); // animate only after a click, not on page load
+    add(p.slug, by);
+    // Add and the counter replace each other, so keep keyboard focus in the card.
+    if (!next || !count(p)) requestAnimationFrame(() => foot.querySelector('button:last-of-type')?.focus());
+    setNote(`${p.name}: ${next} in your bag.`);
   };
   return (
     <>
@@ -27,12 +34,20 @@ export default function Cards({ items, eager = false }) {
             </a>
             <div className="card__foot">
               <span className="num">{money(p.price)}</span>
-              <button type="button" className="btn" aria-label={added === p.slug ? `${p.name} added to bag` : `Add ${p.name} to bag`} onClick={() => put(p)}>{added === p.slug ? 'Added' : 'Add'}</button>
+              {count(p) === 0 ? (
+                <button type="button" className="btn" aria-label={`Add ${p.name} to bag`} onClick={(e) => change(p, 1, e)}>Add</button>
+              ) : (
+                <span className="qty">
+                  <button type="button" aria-label={`One fewer ${p.name}`} onClick={(e) => change(p, -1, e)}>&minus;</button>
+                  <span key={count(p)} className="num">{count(p)}</span>
+                  <button type="button" aria-label={`One more ${p.name}`} aria-disabled={count(p) >= 10} onClick={(e) => change(p, 1, e)}>+</button>
+                </span>
+              )}
             </div>
           </li>
         ))}
       </ul>
-      <p className="visually-hidden" role="status">{added && `${items.find((p) => p.slug === added)?.name} added to your bag.`}</p>
+      <p className="visually-hidden" role="status">{note}</p>
     </>
   );
 }
