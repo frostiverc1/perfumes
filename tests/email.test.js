@@ -6,18 +6,17 @@ import { checkout } from '../server/checkout.js';
 test('a paid order is emailed once, with its details', async (t) => {
   const sent = [];
   t.mock.method(globalThis, 'fetch', async (url, o) => { sent.push(JSON.parse(o.body)); return new Response('{}', { status: 202 }); });
-  const session = { id: 'cs_test_abc12345', amount_total: 3000, client_reference_id: 'me', customer_details: { email: 'typed@example.com' }, metadata: {} };
+  const session = { id: 'cs_test_abc12345', amount_total: 3000, customer_details: { email: 'typed@example.com' }, metadata: {} };
   const stripe = { checkout: { sessions: {
     listLineItems: async () => ({ data: [{ quantity: 2, description: 'Mouthwash' }] }),
     update: async (id, o) => { session.metadata = o.metadata; },
   } } };
   const env = { PIJLO_API_KEY: 'k', PIJLO_FROM: 'shop@example.com', PIJLO_TEMPLATE_ID: 'order' };
-  const account = async (id) => `${id}@example.com`;
-  await orderEmail(session, stripe, {}, account);
-  await orderEmail(session, stripe, env, account);
-  await orderEmail(session, stripe, env, account);
+  await orderEmail(session, stripe, {});
+  await orderEmail(session, stripe, env);
+  await orderEmail(session, stripe, env);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].to, 'me@example.com');
+  assert.equal(sent[0].to, 'typed@example.com');
   assert.deepEqual(sent[0].template_params, { order_id: 'ABC12345', items: '2 x Mouthwash', total: '$30.00' });
 });
 
