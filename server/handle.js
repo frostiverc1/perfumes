@@ -1,7 +1,8 @@
 // One request handler for both hosts: Vite locally (plugin.js) and Cloudflare Pages (functions/).
-import { verifyToken } from '@clerk/backend';
+import { createClerkClient, verifyToken } from '@clerk/backend';
 import Stripe from 'stripe';
 import { checkout } from './checkout.js';
+import { orderEmail } from './email.js';
 
 export async function handle(request, env) {
   const { STRIPE_SECRET_KEY: sk, CLERK_SECRET_KEY: secretKey } = env;
@@ -15,7 +16,8 @@ export async function handle(request, env) {
     const body = request.method === 'POST' ? await request.text() : '';
     if (body.length > 10_000) return [413, { error: 'Request too large.' }];
     const stripe = new Stripe(sk, { httpClient: Stripe.createFetchHttpClient() });
-    return await checkout({ method: request.method, sessionId: searchParams.get('session_id'), lines: body ? JSON.parse(body).lines : [], userId, origin }, stripe);
+    const accountEmail = async (id) => (await createClerkClient({ secretKey }).users.getUser(id)).primaryEmailAddress?.emailAddress;
+    return await checkout({ method: request.method, sessionId: searchParams.get('session_id'), lines: body ? JSON.parse(body).lines : [], userId, origin }, stripe, (s) => orderEmail(s, stripe, env, accountEmail));
   } catch (e) {
     console.error(e.message);
     return [500, { error: 'Checkout failed. You have not been charged.' }];
