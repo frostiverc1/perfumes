@@ -1,12 +1,11 @@
 // Order confirmation through Pijlo (POST /v1/send with a template made in their dashboard).
 import { money } from '../src/data/products.js';
 
-export async function orderEmail(session, stripe, env, accountEmail) {
+export async function orderEmail(session, stripe, env) {
   const { PIJLO_API_KEY: key, PIJLO_FROM: from, PIJLO_TEMPLATE_ID: template_id } = env;
-  if (!key || !from || !template_id || session.metadata?.emailed) return;
-  // The signed-in account's address, not the one typed on Stripe's page.
-  const to = await accountEmail(session.client_reference_id);
-  if (!to) return;
+  // Demo: the address typed on Stripe's page. For production, use the signed-in account's email.
+  const to = session.customer_details?.email;
+  if (!key || !from || !template_id || !to || session.metadata?.emailed) return;
   const { data } = await stripe.checkout.sessions.listLineItems(session.id, { limit: 20 });
   const res = await fetch('https://api.pijlo.com/v1/send', {
     method: 'POST',
