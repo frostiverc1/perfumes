@@ -13,13 +13,27 @@ export async function checkout({ method, sessionId, lines, userId, origin, waitU
   if (method === 'GET') {
     const s = await stripe.checkout.sessions.retrieve(sessionId);
     const paid = s.client_reference_id === userId && s.payment_status === 'paid';
+    if (!paid) return [200, { paid: false }];
     // shortcut: sent only when the buyer returns to the site; a Stripe webhook would also cover closed tabs.
     // A mail failure must not hide a payment that went through. Email runs after the response.
-    if (paid && mail) {
+    if (mail) {
       const send = mail(s).catch((e) => console.error(e.message));
       if (waitUntil) waitUntil(send);
     }
-    return [200, { paid }];
+    const { data: lineRows } = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 20 });
+    return [200, {
+      paid: true,
+      order: {
+        orderId: s.id.slice(-8).toUpperCase(),
+        email: s.customer_details?.email ?? null,
+        total: s.amount_total ?? 0,
+        items: lineRows.map((row) => ({
+          name: row.description,
+          qty: row.quantity,
+          amount: row.amount_total,
+        })),
+      },
+    }];
   }
   if (method !== 'POST') return [405, { error: 'Method not allowed.' }];
   const line_items = lineItems(lines);

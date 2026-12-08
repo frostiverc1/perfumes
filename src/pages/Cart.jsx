@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Checkout from '../components/Checkout.jsx';
 import { PRODUCTS, money } from '../data/products.js';
 import { CLERK_KEY } from '../lib/auth.js';
@@ -7,11 +8,12 @@ import { url } from '../lib/images.js';
 
 export default function Cart() {
   const lines = useCart();
+  const [showReceipt, setShowReceipt] = useState(false);
   return (
     <section className="section">
       <div className="container narrow">
-        <h1 className="title">Your bag</h1>
-        {lines.length === 0 ? <p>Your bag is empty. <a href="#/shop">Continue shopping</a></p> : (
+        <h1 className="title">{showReceipt ? 'Order summary' : 'Your bag'}</h1>
+        {lines.length === 0 && !showReceipt ? <p>Your bag is empty. <a href="#/shop">Continue shopping</a></p> : lines.length > 0 ? (
           <>
             <ul className="bag">
               {lines.map((l) => {
@@ -36,8 +38,8 @@ export default function Cart() {
             <p className="total">Subtotal <span className="num">{money(total(lines))}</span></p>
             <p className="muted">Secure checkout by Stripe</p>
           </>
-        )}
-        {CLERK_KEY ? <Checkout lines={lines} /> : lines.length > 0 && <p className="status">Checkout is off until the keys are added to .env.</p>}
+        ) : null}
+        {CLERK_KEY ? <Checkout lines={lines} onReceiptChange={setShowReceipt} /> : lines.length > 0 && <p className="status">Checkout is off until the keys are added to .env.</p>}
       </div>
     </section>
   );

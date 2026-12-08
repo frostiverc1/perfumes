@@ -2,20 +2,43 @@ import '../styles/checkout.css';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
 import { clear } from '../lib/cartStore.js';
+import OrderReceipt from './OrderReceipt.jsx';
 
-const PAID = 'Payment received. Thank you.';
 const STEPS = ['Verifying your payment', 'Confirming your order', 'Almost there…'];
+const ORDER_STORAGE_KEY = 'notre-secret-last-order';
 const returned = () => new URLSearchParams(location.search).get('session_id');
 const stripCheckoutQuery = () => history.replaceState(null, '', `${location.pathname}#/cart`);
 
-export default function Checkout({ lines }) {
+function readStoredOrder() {
+  try {
+    const raw = sessionStorage.getItem(ORDER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeOrder(order) {
+  sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(order));
+}
+
+function clearStoredOrder() {
+  sessionStorage.removeItem(ORDER_STORAGE_KEY);
+}
+
+export default function Checkout({ lines, onReceiptChange }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const clerk = useClerk();
-  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(() => Boolean(returned()));
   const [confirmStep, setConfirmStep] = useState(0);
   const [celebrate, setCelebrate] = useState(false);
+  const [order, setOrder] = useState(() => readStoredOrder());
+
+  useEffect(() => {
+    onReceiptChange?.(Boolean(order));
+  }, [order, onReceiptChange]);
 
   useLayoutEffect(() => {
     delete document.documentElement.dataset.checkoutPending;
@@ -45,25 +68,26 @@ export default function Checkout({ lines }) {
 
     setConfirmStep(0);
     setCelebrate(false);
-    setNote('');
+    setError('');
 
-    call(`?session_id=${encodeURIComponent(id)}`).then(({ paid }) => {
-      if (paid) {
+    call(`?session_id=${encodeURIComponent(id)}`).then(({ paid, order: confirmed }) => {
+      if (paid && confirmed) {
         clear();
+        setOrder(confirmed);
+        storeOrder(confirmed);
         setCelebrate(true);
         window.setTimeout(() => {
-          setNote(PAID);
           stripCheckoutQuery();
           setCelebrate(false);
           setConfirming(false);
         }, 2400);
         return;
       }
-      setNote('That payment is not complete.');
+      setError('That payment is not complete.');
       stripCheckoutQuery();
       setConfirming(false);
     }, (e) => {
-      setNote(e.message);
+      setError(e.message);
       stripCheckoutQuery();
       setConfirming(false);
     });
@@ -72,16 +96,25 @@ export default function Checkout({ lines }) {
   const pay = async () => {
     if (!isSignedIn) return clerk.openSignIn();
     setBusy(true);
-    setNote('');
+    setError('');
     try {
       location.assign((await call('', { method: 'POST', body: JSON.stringify({ lines }) })).url);
     } catch (e) {
-      setNote(e.message);
+      setError(e.message);
       setBusy(false);
     }
   };
 
+  const dismissReceipt = () => {
+    clearStoredOrder();
+    setOrder(null);
+  };
+
   const showOverlay = confirming || celebrate;
+
+  if (order && !showOverlay) {
+    return <OrderReceipt order={order} onContinueShopping={dismissReceipt} />;
+  }
 
   return (
     <>
@@ -97,7 +130,7 @@ export default function Checkout({ lines }) {
                   </svg>
                 </div>
                 <h2 id="checkout-status-title" className="checkout-panel__title">Order confirmed</h2>
-                <p className="checkout-panel__hint muted">Thank you — your bag is cleared and we&apos;re sending a confirmation email.</p>
+                <p className="checkout-panel__hint muted">Preparing your summary…</p>
               </>
             ) : (
               <>
@@ -144,14 +177,9 @@ export default function Checkout({ lines }) {
         </button>
       )}
 
-      {!showOverlay && (
-        <p className="status checkout-inline-status" aria-live="polite">
-          {note === PAID && (
-            <svg className="tick" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12.5l5 5L20 6.5" pathLength="1" />
-            </svg>
-          )}
-          {note}
+      {!showOverlay && error && (
+        <p className="status checkout-inline-status" role="alert">
+          {error}
         </p>
       )}
     </>

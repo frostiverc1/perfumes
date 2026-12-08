@@ -4,7 +4,14 @@ import { checkout } from '../server/checkout.js';
 
 const stripe = { checkout: { sessions: {
   create: async (o) => ({ url: 'u', ...o }),
-  retrieve: async () => ({ client_reference_id: 'me', payment_status: 'paid' }),
+  retrieve: async () => ({
+    id: 'cs_test_abc12345',
+    client_reference_id: 'me',
+    payment_status: 'paid',
+    amount_total: 3000,
+    customer_details: { email: 'buyer@example.com' },
+  }),
+  listLineItems: async () => ({ data: [{ description: 'Mouthwash', quantity: 2, amount_total: 3000 }] }),
 } } };
 
 test('server checks the user and prices the cart itself', async () => {
@@ -21,4 +28,12 @@ test('a payment only counts for the user who made it', async () => {
   const paid = async (userId) => (await checkout({ method: 'GET', sessionId: 's', userId }, stripe))[1].paid;
   assert.equal(await paid('me'), true);
   assert.equal(await paid('someone-else'), false);
+});
+
+test('a paid session includes order lines for the receipt page', async () => {
+  const [, body] = await checkout({ method: 'GET', sessionId: 's', userId: 'me' }, stripe);
+  assert.equal(body.order.orderId, 'ABC12345');
+  assert.equal(body.order.email, 'buyer@example.com');
+  assert.equal(body.order.total, 3000);
+  assert.deepEqual(body.order.items, [{ name: 'Mouthwash', qty: 2, amount: 3000 }]);
 });

@@ -119,6 +119,96 @@
   gap: var(--space-xs);
 }
 
+.order-receipt {
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: 1rem;
+  background: var(--color-paper-2);
+}
+.order-receipt__head {
+  margin-bottom: var(--space-lg);
+}
+.order-receipt__eyebrow {
+  margin: 0 0 var(--space-xs);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-ink) 55%, var(--color-muted));
+}
+.order-receipt__title {
+  margin: 0 0 var(--space-xs);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.order-receipt__meta {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.order-receipt__items {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.order-receipt__items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-sm) var(--space-md);
+  align-items: baseline;
+  padding: var(--space-sm) 0;
+}
+.order-receipt__item-name {
+  font-size: 0.9375rem;
+}
+.order-receipt__item-qty {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.order-receipt__item-amount {
+  font-size: 0.9375rem;
+}
+.order-receipt__total {
+  margin: 0 0 var(--space-lg);
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-align: right;
+}
+.order-receipt__subhead {
+  margin: 0 0 var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.order-receipt__email,
+.order-receipt__support {
+  margin-bottom: var(--space-lg);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.order-receipt__email p,
+.order-receipt__support p {
+  margin: 0;
+}
+.order-receipt__contact {
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.order-receipt__contact li + li {
+  margin-top: var(--space-xs);
+}
+.order-receipt__contact a {
+  color: var(--color-ink);
+}
+.order-receipt__actions {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .spinner {
     animation: checkout-spin 0.7s linear infinite;

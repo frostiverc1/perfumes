@@ -22,7 +22,16 @@ test('a paid order is emailed once, with its details', async (t) => {
 
 test('a mail failure still reports the payment', async (t) => {
   t.mock.method(console, 'error', () => {});
-  const stripe = { checkout: { sessions: { retrieve: async () => ({ client_reference_id: 'me', payment_status: 'paid' }) } } };
+  const stripe = { checkout: { sessions: {
+    retrieve: async () => ({
+      id: 'cs_test_abc12345',
+      client_reference_id: 'me',
+      payment_status: 'paid',
+      amount_total: 0,
+      customer_details: {},
+    }),
+    listLineItems: async () => ({ data: [] }),
+  } } };
   const mail = async () => { throw new Error('down'); };
-  assert.deepEqual(await checkout({ method: 'GET', userId: 'me' }, stripe, mail), [200, { paid: true }]);
+  assert.equal((await checkout({ method: 'GET', sessionId: 's', userId: 'me' }, stripe, mail))[1].paid, true);
 });
