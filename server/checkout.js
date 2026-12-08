@@ -8,14 +8,17 @@ export const lineItems = (lines) => clean(lines).slice(0, 20).map((l) => ({
   price_data: { currency: 'usd', unit_amount: unit(l), product_data: { name: `${PRODUCTS.find((p) => p.slug === l.slug).name}` } },
 }));
 
-export async function checkout({ method, sessionId, lines, userId, origin }, stripe, mail) {
+export async function checkout({ method, sessionId, lines, userId, origin, waitUntil }, stripe, mail) {
   if (!userId) return [401, { error: 'Sign in to check out.' }];
   if (method === 'GET') {
     const s = await stripe.checkout.sessions.retrieve(sessionId);
     const paid = s.client_reference_id === userId && s.payment_status === 'paid';
     // shortcut: sent only when the buyer returns to the site; a Stripe webhook would also cover closed tabs.
-    // A mail failure must not hide a payment that went through.
-    if (paid) await mail?.(s).catch((e) => console.error(e.message));
+    // A mail failure must not hide a payment that went through. Email runs after the response.
+    if (paid && mail) {
+      const send = mail(s).catch((e) => console.error(e.message));
+      if (waitUntil) waitUntil(send);
+    }
     return [200, { paid }];
   }
   if (method !== 'POST') return [405, { error: 'Method not allowed.' }];

@@ -1,9 +1,180 @@
-.spinner { display: inline-block; vertical-align: middle; width: 1em; height: 1em; margin-right: var(--space-xs); border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
-.tick { width: 1.5rem; height: 1.5rem; margin-right: var(--space-xs); vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .spinner { animation: spin 0.7s linear infinite; }
-  .tick path { animation: tick 0.5s ease-out 0.15s backwards; }
+.spinner {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
 }
-@media (prefers-reduced-motion: reduce) { .spinner { display: none; } }
-@keyframes spin { to { transform: rotate(1turn); } }
-@keyframes tick { from { stroke-dashoffset: 1; } }
+.tick {
+  width: 1.5rem;
+  height: 1.5rem;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+.tick--large {
+  width: 4.5rem;
+  height: 4.5rem;
+  stroke-width: 1.75;
+}
+.tick__ring {
+  fill: none;
+  stroke: color-mix(in oklab, currentColor 22%, transparent);
+  stroke-width: 1.5;
+}
+
+.checkout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: color-mix(in oklab, var(--color-ink) 28%, transparent);
+  backdrop-filter: blur(6px);
+}
+.checkout-panel {
+  width: min(100%, 22rem);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-radius: 1rem;
+  background: var(--color-paper);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+.checkout-panel__title {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.checkout-panel__hint {
+  margin: 0 0 var(--space-lg);
+  font-size: 0.875rem;
+}
+.checkout-panel--success .checkout-panel__hint {
+  margin-bottom: 0;
+}
+.checkout-success-mark {
+  display: grid;
+  place-items: center;
+  margin: 0 auto var(--space-md);
+  color: var(--color-ink);
+}
+
+.checkout-steps {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.checkout-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 0.45rem 0;
+  font-size: 0.9rem;
+  color: color-mix(in oklab, var(--color-ink) 45%, var(--color-muted));
+  transition: color 0.35s ease;
+}
+.checkout-step--active,
+.checkout-step--done {
+  color: var(--color-ink);
+}
+.checkout-step__icon {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.checkout-step__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-rule);
+}
+.checkout-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-rule);
+  overflow: hidden;
+}
+.checkout-progress__bar {
+  display: block;
+  height: 100%;
+  width: var(--progress, 0%);
+  border-radius: inherit;
+  background: var(--color-ink);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.checkout-inline-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: checkout-spin 0.7s linear infinite;
+  }
+  .checkout-panel {
+    animation: checkout-panel-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .checkout-panel--success {
+    animation: checkout-panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tick path,
+  .tick__ring {
+    animation: checkout-tick 0.55s ease-out 0.1s backwards;
+  }
+  .tick__ring {
+    animation-name: checkout-ring;
+    animation-duration: 0.7s;
+  }
+  .checkout-step--active .checkout-step__label {
+    animation: checkout-pulse 1.2s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    border-right-color: currentColor;
+    opacity: 0.35;
+  }
+  .checkout-progress__bar {
+    transition: none;
+  }
+}
+
+@keyframes checkout-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes checkout-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes checkout-ring {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.2;
+  }
+}
+@keyframes checkout-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes checkout-pulse {
+  50% {
+    opacity: 0.72;
+  }
+}
