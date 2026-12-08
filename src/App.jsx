@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Account from './components/Account.jsx';
-import UiIcon from './components/UiIcon.jsx';
 import Footer from './components/Footer.jsx';
 import { BRAND, LINES, PRODUCTS } from './data/products.js';
 import { CLERK_KEY } from './lib/auth.js';
@@ -42,51 +41,22 @@ export default function App() {
   return (
     <>
       <button type="button" className="skip" onClick={() => document.getElementById('main').focus()}>Skip to content</button>
-      <header className={`masthead${isHome ? ' masthead--sabaudia' : ''}`}>
-        <div className={`container masthead__row${isHome ? ' masthead__row--sabaudia' : ''}`}>
+      <header className={`masthead${isHome ? ' masthead--home' : ''}`}>
+        <div className={`container masthead__row${isHome ? ' masthead__row--home' : ''}`}>
           {isHome ? (
             <>
-              <div className="masthead__start">
-                <button type="button" className="icon-btn" aria-label="Menu">
-                  <span className="icon-btn__bars" aria-hidden="true" />
-                </button>
-                <nav className="masthead__links" aria-label="Main">
-                  {NAV.map(([to, text]) => {
-                    if (to === 'reviews') {
-                      return <button key={to} type="button" className="masthead__link" onClick={goReviews}>{text}</button>;
-                    }
-                    const href = to ? `#/${to}` : '#/';
-                    const on = route === to || (to === '' && isHome);
-                    return (
-                      <a key={to} href={href} className={`masthead__link${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined}>
-                        {text}
-                      </a>
-                    );
-                  })}
-                </nav>
-              </div>
-              <a className="wordmark wordmark--sabaudia" href="#/" aria-label={BRAND}>
-                <span className="wordmark__rule wordmark__rule--top" aria-hidden="true" />
+              <a className="wordmark wordmark--home" href="#/" aria-label={BRAND}>
                 <span className="wordmark__monogram" aria-hidden="true">NS</span>
                 Notre Secret
                 <small>New York</small>
-                <span className="wordmark__rule wordmark__rule--bottom" aria-hidden="true" />
               </a>
-              <div className="masthead__end masthead__end--sabaudia">
-                <button type="button" className="icon-btn icon-btn--round" aria-label="Search" onClick={() => { location.hash = '#/shop'; }}>
-                  <UiIcon name="search" />
-                </button>
-                {CLERK_KEY ? <Account /> : (
-                  <button type="button" className="icon-btn icon-btn--round" aria-label="Account">
-                    <UiIcon name="user" />
-                  </button>
-                )}
-                <a className="icon-btn icon-btn--round bag-badge" href="#/cart" aria-label={`Bag, ${count} items`}>
-                  <UiIcon name="bag" />
-                  {count > 0 && <span className="bag-badge__count num">{count}</span>}
+              <nav className="masthead__nav-home" aria-label="Main">
+                <a href="#/shop">Products</a>
+                <a href="#/story">About</a>
+                <a className="masthead__cart-pill" href="#/cart">
+                  Cart <span className="num">({count})</span>
                 </a>
-                <a className="btn btn--pill btn--compact" href="#/sabaudia-fragrance">Buy Now</a>
-              </div>
+              </nav>
             </>
           ) : (
             <>
@@ -103,7 +73,7 @@ export default function App() {
         </div>
       </header>
       <main id="main" tabIndex={-1}>{page}</main>
-      <Footer />
+      {!isHome && <Footer />}
     </>
   );
 }

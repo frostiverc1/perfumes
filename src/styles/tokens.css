@@ -4,7 +4,8 @@
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
   --container: 1280px; --gutter: 48px;
   /* Hero fits one viewport below the Sabaudia masthead + feature strip. */
-  --sabaudia-masthead-h: clamp(5.75rem, 11.5vh, 7.5rem);
+  --sabaudia-masthead-h: clamp(4.5rem, 9vh, 5.75rem);
+  --color-collection-bg: #ececea;
   --color-paper: #ffffff; --color-paper-2: #ffffff;
   --color-ink: #0a0a0a; --color-muted: #5c5c5c; --color-rule: #e3e3e3;
   --color-tan: #ebebeb;

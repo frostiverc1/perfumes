@@ -12,6 +12,7 @@ export default function Home() {
   return (
     <>
       <HeroSabaudia />
+      <div className="home-below">
       <ul className="container lines" id="reviews">
         {LINES.map((l) => (
           <li key={l.slug}>
@@ -30,6 +31,7 @@ export default function Home() {
           <ol>{RITUAL.map(([step, text]) => <li key={step}><h3>{step}</h3><p>{text}</p></li>)}</ol>
         </div>
       </section>
+      </div>
     </>
   );
 }
