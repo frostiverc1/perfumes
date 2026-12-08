@@ -1,31 +1,21 @@
-// Large-screen hero positions (% of .hero-sabaudia__canvas).
-export const HERO_LAYOUT_LG = {
-  canvasHeight: 48,
-  copy: { x: 4.2, y: 62, w: 18.75 },
-  display: { x: 50, y: 13.5, w: 96, fontSize: 8.15 },
-  script: { x: 52, y: 73.5, fontSize: 3.75, rotate: -3.5 },
-  main: { x: 52, y: 54, w: 26.5, rotate: 24 },
-  alt: { x: 90.5, y: 28, w: 9.25, rotate: 20 },
-  arrowPrev: { x: -1.16, y: 51.38 },
-  arrowNext: { x: 92.5, y: 50 },
-  dots: { x: 67, y: 82 },
+// Cinematic stage — three bottles (prev · center · next), Foot Locker–style depth.
+export const HERO_LAYOUT_CINEMATIC = {
+  canvasHeight: 100,
+  copy: { x: 5, y: 74, w: 20 },
+  display: { x: 50, y: 9, w: 96, fontSize: 8.75 },
+  script: { x: 50, y: 94, fontSize: 2.65, rotate: 0 },
+  main: { x: 50, y: 41, w: 36, rotate: 0 },
+  companion: { x: 21, y: 53, w: 15.5, rotate: -6 },
+  alt: { x: 79, y: 53, w: 15.5, rotate: 6 },
+  arrowPrev: { x: 4, y: 50 },
+  arrowNext: { x: 96, y: 50 },
+  dots: { x: 88, y: 84 },
 };
 
-/** Clarté bathroom hero — matched to design reference (single headline line). */
-export const HERO_LAYOUT_CLARTE = {
-  canvasHeight: 50,
-  copy: { x: 4.2, y: 62, w: 18.75 },
-  display: { x: 50, y: 13.5, w: 96, fontSize: 8.15 },
-  script: { x: 52, y: 73.5, fontSize: 3.75, rotate: -3.5 },
-  main: { x: 52, y: 54, w: 26.5, rotate: -20 },
-  alt: { x: 90.5, y: 28, w: 9.25, rotate: -17 },
-  companion: { x: 10.5, y: 34, w: 8.5, rotate: 11 },
-  arrowPrev: { x: 0.5, y: 52 },
-  arrowNext: { x: 93, y: 52 },
-  dots: { x: 67, y: 82 },
-};
+/** @deprecated kept for tooling; hero uses cinematic layout for all slides. */
+export const HERO_LAYOUT_LG = HERO_LAYOUT_CINEMATIC;
+export const HERO_LAYOUT_CLARTE = HERO_LAYOUT_CINEMATIC;
 
-export function heroLayoutForProduct(product) {
-  if (product?.slug === 'clarte-bathroom-spray') return HERO_LAYOUT_CLARTE;
-  return HERO_LAYOUT_LG;
+export function heroLayoutForProduct() {
+  return HERO_LAYOUT_CINEMATIC;
 }

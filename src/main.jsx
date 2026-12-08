@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ClerkProvider } from '@clerk/react';
 import App from './App.jsx';
 import { CLERK_KEY } from './lib/auth.js';
+import './styles/tailwind.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/styles.css';
