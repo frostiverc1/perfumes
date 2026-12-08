@@ -28,7 +28,8 @@ export async function checkout({ method, sessionId, lines, userId, origin, waitU
     mode: 'payment',
     line_items,
     client_reference_id: userId,
-    success_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#/cart`,
+    // Plain URL (no hash) so Stripe redirects immediately; checkout-return.html forwards to the bag.
+    success_url: `${origin}/checkout-return.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/#/cart`,
   });
   return [200, { url: s.url }];

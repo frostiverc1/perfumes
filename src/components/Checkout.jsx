@@ -1,5 +1,5 @@
 import '../styles/checkout.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
 import { clear } from '../lib/cartStore.js';
 
@@ -16,6 +16,12 @@ export default function Checkout({ lines }) {
   const [confirming, setConfirming] = useState(() => Boolean(returned()));
   const [confirmStep, setConfirmStep] = useState(0);
   const [celebrate, setCelebrate] = useState(false);
+
+  useLayoutEffect(() => {
+    delete document.documentElement.dataset.checkoutPending;
+    const boot = document.getElementById('checkout-boot');
+    if (boot) boot.hidden = true;
+  }, []);
 
   const call = async (query, options = {}) => {
     const res = await fetch(`/api/checkout${query}`, { ...options, headers: { authorization: `Bearer ${await getToken()}` } });

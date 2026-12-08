@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirming order…</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      box-sizing: border-box;
+      font: 500 1.05rem system-ui, sans-serif;
+      color: #0a0a0a;
+      background: #ececea;
+      text-align: center;
+    }
+    .panel {
+      max-width: 18rem;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+    }
+    .spinner {
+      display: inline-block;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 1rem;
+      border: 2px solid #0a0a0a;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(1turn); } }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <p style="margin:0">Payment received.</p>
+    <p style="margin:0.35rem 0 0;font-size:0.9rem;opacity:0.72">Taking you back to confirm your order…</p>
+    <span class="spinner" aria-hidden="true"></span>
+  </div>
+  <script>
+    (function () {
+      var id = new URLSearchParams(location.search).get('session_id');
+      if (!id) {
+        location.replace('/#/cart');
+        return;
+      }
+      location.replace('/?session_id=' + encodeURIComponent(id) + '#/cart');
+    })();
+  </script>
+</body>
+</html>
