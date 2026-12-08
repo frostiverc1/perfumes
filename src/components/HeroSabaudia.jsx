@@ -38,21 +38,6 @@ export default function HeroSabaudia() {
         <div className="hero-sabaudia__visual-col">
           <HeroCollectionTriplet products={products} />
         </div>
-
-        <div className="hero-sabaudia__controls hero-sabaudia__controls--static" aria-hidden="true">
-          <div className="hero-sabaudia__pager">
-            <span className="hero-sabaudia__counter num">01 / 03</span>
-            <div className="hero-sabaudia__dots">
-              <span className="is-on" />
-              <span />
-              <span />
-            </div>
-          </div>
-          <div className="hero-sabaudia__arrows">
-            <span className="hero-sabaudia__arrow hero-sabaudia__arrow--prev" />
-            <span className="hero-sabaudia__arrow hero-sabaudia__arrow--next" />
-          </div>
-        </div>
       </div>
     </section>
   );
