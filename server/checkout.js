@@ -8,7 +8,7 @@ export const lineItems = (lines) => clean(lines).slice(0, 20).map((l) => ({
   price_data: { currency: 'usd', unit_amount: unit(l), product_data: { name: `${PRODUCTS.find((p) => p.slug === l.slug).name}` } },
 }));
 
-export async function checkout({ method, sessionId, lines, userId, origin, waitUntil }, stripe, mail) {
+export async function checkout({ method, sessionId, lines, userId, email, origin, waitUntil }, stripe, mail) {
   if (!userId) return [401, { error: 'Sign in to check out.' }];
   if (method === 'GET') {
     const s = await stripe.checkout.sessions.retrieve(sessionId);
@@ -42,6 +42,7 @@ export async function checkout({ method, sessionId, lines, userId, origin, waitU
     mode: 'payment',
     line_items,
     client_reference_id: userId,
+    ...(email && { customer_email: email }),
     // Plain URL (no hash) so Stripe redirects immediately; checkout-return.html forwards to the bag.
     success_url: `${origin}/checkout-return.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/#/cart`,

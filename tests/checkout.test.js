@@ -21,6 +21,9 @@ test('server checks the user and prices the cart itself', async () => {
   assert.equal((await checkout({ method: 'POST', lines }, spy))[0], 401);
   assert.deepEqual(await checkout({ method: 'POST', lines, userId: 'me', origin: 'o' }, spy), [200, { url: 'u' }]);
   assert.deepEqual(sent.line_items.map((l) => [l.quantity, l.price_data.unit_amount]), [[10, 1500]]);
+  assert.equal(sent.customer_email, undefined);
+  await checkout({ method: 'POST', lines, userId: 'me', email: 'me@example.com', origin: 'o' }, spy);
+  assert.equal(sent.customer_email, 'me@example.com');
   assert.equal((await checkout({ method: 'POST', lines: [], userId: 'me' }, stripe))[0], 400);
 });
 
